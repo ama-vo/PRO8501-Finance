@@ -10,11 +10,36 @@
 
     {% if enrollment_required %}
         <section class="col-12 col-md-8 mb-4 p-3 border rounded text-white">
-            <h3 class="h5">  Connect an authenticator app</h3>
-            <p>Add an account manually in your authenticator app and enter this key:</p>
-            <p class="mb-2"> <strong>Account key</strong></p>
-            <code class="d-block p-2 bg-light text-dark user-select-all">{{ totp_secret }}</code>
-            <p class="small mt-2 mb-0">Choose TOTP, with a six-digit code that changes every 30 seconds.</p>
+            <h3 class="h5">Connect an authenticator app</h3>
+            <p>Scan this QR code with Google Authenticator (or any TOTP app):</p>
+
+            <div class="d-flex justify-content-center mb-3">
+                <div class="bg-white p-3 rounded">
+                    <img
+                        src="{{ totp_qr }}"
+                        alt="QR code to set up two-factor authentication"
+                        width="200"
+                        height="200"
+                    >
+                </div>
+            </div>
+
+            <p class="small mb-2">
+                Can't scan it?
+                <a
+                    class="link-light"
+                    data-bs-toggle="collapse"
+                    href="#manual-key"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="manual-key"
+                >Enter the key manually</a>
+            </p>
+            <div class="collapse" id="manual-key">
+                <p class="mb-2"><strong>Account key</strong></p>
+                <code class="d-block p-2 bg-light text-dark user-select-all">{{ totp_secret }}</code>
+                <p class="small mt-2 mb-0">Choose TOTP, with a six-digit code that changes every 30 seconds.</p>
+            </div>
         </section>
 
     {% else %}
@@ -77,5 +102,3 @@
 </div>
 
 {% endblock %}
-
-
