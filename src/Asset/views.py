@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_required
 
 import financedatabase as fd
@@ -133,4 +133,15 @@ def tickerSearch(request):
 
     tickers = search_tickers(security_type, search)
     return render(request, 'stocksSearch/ticker_results.html', {"tickers": tickers})
+
+
+@login_required
+def deleteAsset(request, asset_id):
+
+    if request.method == "POST":
+        asset = get_object_or_404(Asset, id=asset_id, user=request.user)
+        asset.delete()
+
+    assets = request.user.actif.all()
+    return render(request, "assetDescription.html", {"assets": assets})
                  
