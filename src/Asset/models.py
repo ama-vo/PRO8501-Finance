@@ -1,5 +1,6 @@
 from django.db import models
-from authentification.models import FinanceUser 
+from authentification.models import FinanceUser
+import yfinance as yf
 
 
 
@@ -72,8 +73,8 @@ class Security(Asset):
 
     class Securities_Type(models.TextChoices):
 
-        SS = 'Single Stock'
-        ETF = 'Exchange Traded Fund'
+        SS = 'SS', 'Single Stock'
+        ETF = 'ETF','Exchange Traded Fund'
         BO = 'Bond' 
     ticker_code = models.CharField(max_length=12)
     shares_count = models.FloatField()
@@ -82,6 +83,9 @@ class Security(Asset):
 
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.SC
+            stock_price = yf.Ticker(self.ticker_code).history(period="1d")['Close'].iloc[-1]
+            self.shares_count = round(float(self.value) / stock_price, 3)
+
             super().save(*args, **kwargs)
 class PrivateEquity(Asset):
   

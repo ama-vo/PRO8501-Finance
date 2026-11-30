@@ -1,38 +1,41 @@
-<div class="mb-3">
-    <label for="ticker_code" class="form-label">Ticker Code :</label>
-    <input
-        type="text"
-        class="form-control"
-        name="ticker_code"
-        id="ticker_code"
-    />
-</div>
-
-<div class="mb-3">
-    <label for="shares_count" class="form-label">Shares Count :</label>
-    <input
-        type="number"
-        step="any"
-        class="form-control"
-        name="shares_count"
-        id="shares_count"
-    />
-</div>
 
 <div class="mb-3">
     <label for="security_type" class="form-label">Security Type :</label>
-    <select class="form-select" name="security_type" id="security_type">
+    <select class="form-select bg-black text-light" name="security_type" id="security_type">
         <option value="SS">Single Stock</option>
         <option value="ETF">Exchange Traded Fund</option>
         <option value="BO">Bond</option>
     </select>
 </div>
 
+
 <div class="mb-3">
-    <label for="taxwrapper_link" class="form-label">Taxwrapper Link :</label>
-    <select class="form-select" name="taxwrapper_link" id="taxwrapper_link">
+    <label for="ticker_code" class="form-label">Ticker Code :</label>
+    <input
+        type="search"
+        class="form-control bg-black text-white"
+        name="ticker_code"
+        id="ticker_code"
+        autocomplete="off"
+        placeholder="Search a Ticker by its code or the name of the company..."
+        hx-get="{% url 'ticker_search' %}"
+        hx-trigger="input changed delay:300ms, search, change from:#security_type"
+        hx-include="#security_type"
+        hx-target="#search-results"
+        hx-swap="innerHTML"
+        onkeydown="return event.key !== 'Enter'"
+    />
+    <div id="search-results" class="mt-2"></div>
+</div>
+
+
+
+
+<div class="mb-3">
+    <label for="taxwrapper_link" class="form-label">Tax wrapper Link :</label>
+    <select class="form-select bg-black text-light" name="taxwrapper_link" id="taxwrapper_link">
         <option value="" selected>Select Tax Wrapper</option>
-        {% for wrapper in tax_wrappers %}
+        {% for wrapper in wrappers %}
             <option value="{{ wrapper.id }}">{{ wrapper.name }}</option>
         {% endfor %}
     </select>

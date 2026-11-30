@@ -22,7 +22,7 @@ class TaxWrapperForm(forms.ModelForm):
 class SecurityForm(forms.ModelForm):
     class Meta:
         model = Security
-        fields = ['name', 'Opendate', 'devise', 'value', 'ticker_code', 'shares_count', 'security_type', 'taxwrapper_link']
+        fields = ['name', 'Opendate', 'devise', 'value', 'ticker_code', 'security_type', 'taxwrapper_link']
 
 class PrivateEquityForm(forms.ModelForm):
     class Meta:

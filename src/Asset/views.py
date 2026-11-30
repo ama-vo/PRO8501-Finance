@@ -2,8 +2,11 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 
+import financedatabase as fd
+
 from Asset.forms import CryptocurrencyForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
 from .models import Asset, CurrentAccount
+from .functions import search_tickers
 
 
 ASSET_FORMS = {
@@ -30,6 +33,7 @@ templates_map = {
 
         }
 
+
 @login_required
 def homePageAsset(request):
 
@@ -43,7 +47,7 @@ def homePageAsset(request):
         else:
             template_name = templates_map.get(asset_type) 
             if template_name:
-                return render(request, template_name)
+                return render(request, template_name, {"wrappers"  : request.user.actif.filter(type='Tax Wrappers'),})
 
         
     if request.method == "POST":
@@ -66,15 +70,19 @@ def homePageAsset(request):
 
                     assets = request.user.actif.all()            
                     return render(request, "assetDescription.html", {"assets": assets})
+            else:
+                 print(form_info.errors)
 
         assets = request.user.actif.all()
-        
         asset_percentage = {}
+        total_asset_value = 0
         for asset_item in assets:
-            total_asset_value+=asset_item.value
-
+                total_asset_value+=asset_item.value
+        
         for asset_item in assets:
-            asset_percentage[asset_item.type] += (asset_item.value/total_asset_value)*100
+            key = str(asset_item.type).replace(" ","_")
+            percentage = (asset_item.value / total_asset_value) * 100
+            asset_percentage[key] = round(asset_percentage.get(key, 0) + percentage,1)
         print(asset_percentage)
         asset_types = Asset.Asset_Type
         currency = Asset.Devise.choices     
@@ -83,6 +91,7 @@ def homePageAsset(request):
                     "asset_types" : asset_types,
                     "currency" : currency,
                     "total_asset_value" : total_asset_value,
+                    "asset_percentages" : asset_percentage,
                 }
         return render(request,"asset_homepage.html", context)
     
@@ -96,9 +105,7 @@ def homePageAsset(request):
         key = str(asset_item.type).replace(" ","_")
         percentage = (asset_item.value / total_asset_value) * 100
         asset_percentage[key] = round(asset_percentage.get(key, 0) + percentage,1)
-
     print(asset_percentage)
-    
     asset_types = Asset.Asset_Type
     currency = Asset.Devise.choices     
     context = {
@@ -107,5 +114,23 @@ def homePageAsset(request):
                         "currency" : currency,
                         "total_asset_value" : total_asset_value,
                         "asset_percentages" : asset_percentage,
-                }
+                    }
     return render(request,"asset_homepage.html", context)
+
+@login_required
+def tickerSearch(request):
+
+    
+    security_type = request.GET.get("security_type")
+    print(security_type)
+    search = request.GET.get("ticker_code", "").strip()
+
+    if security_type != "ETF" and security_type != "SS":
+        return HttpResponse('<div class="text-secondary small">No catalogue for bonds. Enter the ticker by hand.</div>')
+
+    if len(search) < 2:
+        return HttpResponse('<div class="text-secondary small">Type at least 2 characters.</div>')
+
+    tickers = search_tickers(security_type, search)
+    return render(request, 'stocksSearch/ticker_results.html', {"tickers": tickers})
+                 

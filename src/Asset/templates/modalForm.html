@@ -63,7 +63,7 @@
                                     <label for="name" class="form-label">Name :</label>
                                     <input
                                         type="text"
-                                        class="form-control"
+                                        class="form-control bg-black text-light"
                                         name="name"
                                         id="name"
                                         aria-describedby="helpId"
@@ -78,27 +78,30 @@
                                         type="date"
                                         name="Opendate"
                                         id="datepicker" 
-                                        class="form-control"
+                                        class="form-control bg-black text-light"
                                         required
                                     >
                                 </div>
-                                <div class="mb-3">
+                            <div class="row">
+                                <div class="mb-3 col-6">
                                     <label for="value" class="form-label">Value :</label>
                                     <input
                                         type="number"
-                                        class="form-control"
+                                        class="form-control bg-black text-light"
                                         name="value"
                                         id="value"
                                         aria-describedby="helpId"
                                         placeholder=""
                                     />
-                                    
                                 </div>
                                 
-                                <div class="mb-3">
+                                
+                                <div class="mb-3 col-6">
+
+                                    
                                     <label for="devise" class="form-label">Currency :</label>
                                     <select
-                                        class="form-select "
+                                        class="form-select bg-black text-light"
                                         name="devise"
                                     >
                                     <option selected>Select one</option>
@@ -111,12 +114,13 @@
                                     </select>
 
                                 </div>
+                            </div>
 
 
                                 <div class="mb-3">
-                                    <label for="asset_type" class="form-label">Asset Type:</label>
+                                    <label for="asset_type" class="form-label ">Asset Type:</label>
                                     <select
-                                        class="form-select "
+                                        class="form-select bg-black text-light"
                                         name="asset_type"
                                         hx-swap="innerHTML"
                                         hx-get="{% url 'asset' %}"
@@ -164,7 +168,7 @@
                             </button>
                             <button 
                                 type="submit" 
-                                class="btn btn-primary"
+                                class="btn btn-light"
                                 data-bs-dismiss="modal"
                                 >Save</button>
                         </div>

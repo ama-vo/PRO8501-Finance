@@ -20,7 +20,7 @@ from django.urls import include, path
 
 
 from authentification.views import index, login_user, signup, logout_user
-from Asset.views import homePageAsset
+from Asset.views import homePageAsset, tickerSearch
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,7 +29,8 @@ urlpatterns = [
     path('signup/', signup, name='signup'),
     path('logout/', logout_user, name='logout'),
     path('market/', include('market.urls')),
-    path('asset/', homePageAsset, name='asset')
+    path('asset/', homePageAsset, name='asset'),
+    path("ticker_search/", tickerSearch, name="ticker_search"),
 
 ]
 
