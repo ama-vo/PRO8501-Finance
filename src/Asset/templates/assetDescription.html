@@ -1,5 +1,6 @@
 <div id="assetDescription" class="row justify-content-center mt-5" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     {% for asset in assets %}
+    {% if asset.type != "Stocks" %}
     <div class="card  bg-black text-white rounded-4 border-secondary p-3 mb-3">
         <div class="row">
             <div class="col">
@@ -38,5 +39,6 @@
         
         
     </div>
+    {% endif %}
     {% endfor %}
 </div>

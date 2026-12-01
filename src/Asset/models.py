@@ -1,6 +1,9 @@
 from django.db import models
 from authentification.models import FinanceUser
 import yfinance as yf
+from django.db.models import Sum
+from django.db.models.signals import post_delete, post_save, pre_save
+from django.dispatch import receiver
 
 
 
@@ -58,17 +61,22 @@ class TaxWrapper(Asset):
 
     class TaxWrapper_Type(models.TextChoices):
 
-        PEA = 'Equity Savings Plan'
-        CTO = 'Ordinary Securities Account'
-        LI = 'Life Insurance'
-        PER = 'Retirement Savings Plan'
+        PEA = 'PEA', 'Equity Savings Plan'
+        CTO = 'CTO','Ordinary Securities Account'
+        LI = 'LI','Life Insurance'
+        PER = 'PER','Retirement Savings Plan'
 
+    tax_wrapper_type = models.CharField(choices=TaxWrapper_Type)
     subscription_date = models.DateField()
     cash_balance = models.FloatField()
 
+    def securities_total(self):
+        return Security.objects.filter(taxwrapper_link=self).aggregate(total=Sum("value"))["total"] or 0
+
     def save(self, *args, **kwargs):
-            self.type = Asset.Asset_Type.TW
-            super().save(*args, **kwargs)
+        self.type = Asset.Asset_Type.TW
+        super().save(*args, **kwargs)
+    
 class Security(Asset):
 
     class Securities_Type(models.TextChoices):
@@ -87,6 +95,7 @@ class Security(Asset):
             self.shares_count = round(float(self.value) / stock_price, 3)
 
             super().save(*args, **kwargs)
+            
 class PrivateEquity(Asset):
   
     codeLEI = models.CharField(max_length=20)
@@ -123,3 +132,22 @@ class RealEstate(Asset):
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.RE
             super().save(*args, **kwargs)
+
+
+@receiver(pre_save, sender=TaxWrapper)
+def compute_wrapper_value(sender, instance, **kwargs):
+    instance.value = instance.cash_balance
+    if instance.pk:
+        instance.value += instance.securities_total()
+
+
+@receiver(post_save, sender=Security)
+def tax_wrapper_value_update(sender,instance, **kwargs):
+
+     instance.taxwrapper_link.save()
+
+@receiver(post_delete,sender=Security)
+def tax_wrapper_on_delete_security(sender,instance,**kwargs):
+     tax_wrapper = TaxWrapper.objects.filter(pk=instance.taxwrapper_link).first()
+     if tax_wrapper:
+          tax_wrapper.save()

@@ -17,7 +17,7 @@ class SavingAccountForm(forms.ModelForm):
 class TaxWrapperForm(forms.ModelForm):
     class Meta:
         model = TaxWrapper
-        fields = ['name', 'Opendate', 'devise', 'value', 'subscription_date', 'cash_balance']
+        fields = ['name', 'Opendate', 'devise', 'subscription_date', 'cash_balance', 'tax_wrapper_type']
 
 class SecurityForm(forms.ModelForm):
     class Meta:

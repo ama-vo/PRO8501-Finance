@@ -34,6 +34,32 @@ templates_map = {
         }
 
 
+def build_asset_context(request):
+
+    assets = request.user.actif.all()
+
+    total_asset_value = 0
+    for asset_item in assets:
+        if asset_item.type != 'Stocks':
+            total_asset_value += asset_item.value
+
+    asset_percentage = {}
+    if total_asset_value > 0:
+        for asset_item in assets:
+            if asset_item.type != 'Stocks':
+                key = str(asset_item.type).replace(" ", "_")
+                percentage = (asset_item.value / total_asset_value) * 100
+                asset_percentage[key] = round(asset_percentage.get(key, 0) + percentage, 1)
+
+    return {
+        "assets": assets,
+        "asset_types": Asset.Asset_Type,
+        "currency": Asset.Devise.choices,
+        "total_asset_value": total_asset_value,
+        "asset_percentages": asset_percentage,
+    }
+
+
 @login_required
 def homePageAsset(request):
 
@@ -73,49 +99,10 @@ def homePageAsset(request):
             else:
                  print(form_info.errors)
 
-        assets = request.user.actif.all()
-        asset_percentage = {}
-        total_asset_value = 0
-        for asset_item in assets:
-                total_asset_value+=asset_item.value
         
-        for asset_item in assets:
-            key = str(asset_item.type).replace(" ","_")
-            percentage = (asset_item.value / total_asset_value) * 100
-            asset_percentage[key] = round(asset_percentage.get(key, 0) + percentage,1)
-        print(asset_percentage)
-        asset_types = Asset.Asset_Type
-        currency = Asset.Devise.choices     
-        context = {
-                    "assets" : assets,
-                    "asset_types" : asset_types,
-                    "currency" : currency,
-                    "total_asset_value" : total_asset_value,
-                    "asset_percentages" : asset_percentage,
-                }
-        return render(request,"asset_homepage.html", context)
+        return render(request, "asset_homepage.html", build_asset_context(request))
     
-    assets = request.user.actif.all()
-    asset_percentage = {}
-    total_asset_value = 0
-    for asset_item in assets:
-            total_asset_value+=asset_item.value
-    
-    for asset_item in assets:
-        key = str(asset_item.type).replace(" ","_")
-        percentage = (asset_item.value / total_asset_value) * 100
-        asset_percentage[key] = round(asset_percentage.get(key, 0) + percentage,1)
-    print(asset_percentage)
-    asset_types = Asset.Asset_Type
-    currency = Asset.Devise.choices     
-    context = {
-                        "assets" : assets,
-                        "asset_types" : asset_types,
-                        "currency" : currency,
-                        "total_asset_value" : total_asset_value,
-                        "asset_percentages" : asset_percentage,
-                    }
-    return render(request,"asset_homepage.html", context)
+    return render(request, "asset_homepage.html", build_asset_context(request))
 
 @login_required
 def tickerSearch(request):

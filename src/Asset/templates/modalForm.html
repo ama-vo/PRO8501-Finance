@@ -4,7 +4,7 @@
                 tabindex="-1"
                 data-bs-backdrop="static"
                 data-bs-keyboard="false"
-                
+
                 role="dialog"
                 aria-labelledby="assetForm"
                 aria-hidden="true"
@@ -18,16 +18,16 @@
                             <h5 class="modal-title" id="modalTitleId">
                                 Add an Asset :
                             </h5>
-                            
+
                         </div>
                         <div class="modal-body">
                             {% if not assets %}
 
-                            <form 
+                            <form
                                 method="POST"
                                 >
                             {% else %}
-                            <form 
+                            <form
                                 method="POST"
                                 hx-post="{% url "asset" %}"
                                 hx-target="#assetDescription"
@@ -51,7 +51,7 @@
                                     {{ message }}
                                 </div>
                                 {% endfor %}
-                                {% endif %} 
+                                {% endif %}
                                 <script>
                                     var alertList = document.querySelectorAll(".alert");
                                     alertList.forEach(function (alert) {
@@ -69,15 +69,15 @@
                                         aria-describedby="helpId"
                                         placeholder=""
                                     />
-                                    
+
                                 </div>
-                                
+
                                 <div class="form-field mb-3">
                                     <label for="datepicker" class="form-label">Asset Opening Date :</label>
-                                    <input 
+                                    <input
                                         type="date"
                                         name="Opendate"
-                                        id="datepicker" 
+                                        id="datepicker"
                                         class="form-control bg-black text-light"
                                         required
                                     >
@@ -94,11 +94,11 @@
                                         placeholder=""
                                     />
                                 </div>
-                                
-                                
+
+
                                 <div class="mb-3 col-6">
 
-                                    
+
                                     <label for="devise" class="form-label">Currency :</label>
                                     <select
                                         class="form-select bg-black text-light"
@@ -108,9 +108,9 @@
                                     {% for value, label in currency %}
 
                                         <option value="{{ value }}">{{ label }}</option>
-                                    
+
                                     {% endfor %}
-                                 
+
                                     </select>
 
                                 </div>
@@ -125,38 +125,38 @@
                                         hx-swap="innerHTML"
                                         hx-get="{% url 'asset' %}"
                                         hx-target="#asset_attributs"
-                                        
+                                        onchange="document.getElementById('value').disabled = (this.value === 'Tw');"
                                     >
                                     <option value="init">Select one</option>
                                     {% for asset_type in asset_types %}
 
                                         <option value="{{ asset_type.label }}">{{ asset_type.value }}</option>
-                                    
+
                                     {% endfor %}
-                                 
+
                                     </select>
 
                                 </div>
 
                                 <div class="modal-header mb-3">
-                                    
+
                                     <h5 class="modal-title" id="modalTitleId">
                                         Asset attributs :
                                     </h5>
-                                    
+
                                 </div>
 
                                 <div id="asset_attributs" name="asset_attributs">
 
                                 </div>
-                                
-                                
-                                
-                           
 
 
-                            
-                    
+
+
+
+
+
+
                         </div>
                         <div class="modal-footer">
                             <button
@@ -166,8 +166,8 @@
                             >
                                 Cancel
                             </button>
-                            <button 
-                                type="submit" 
+                            <button
+                                type="submit"
                                 class="btn btn-light"
                                 data-bs-dismiss="modal"
                                 >Save</button>
