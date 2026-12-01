@@ -91,7 +91,8 @@ class Security(Asset):
 
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.SC
-            stock_price = yf.Ticker(self.ticker_code).history(period="1d")['Close'].iloc[-1]
+            history = yf.Ticker(self.ticker_code).history(start=self.Opendate, period="5d")
+            stock_price = history['Close'].iloc[0]
             self.shares_count = round(float(self.value) / stock_price, 3)
 
             super().save(*args, **kwargs)

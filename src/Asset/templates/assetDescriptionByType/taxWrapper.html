@@ -1,0 +1,73 @@
+
+<div class="row">
+            <div class="col text-secondary">
+                Cash Balance:
+            </div>
+            <div class="col text-secondary">
+                Positions:
+            </div>
+            <div class="col">
+                
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+               {{asset.get_devise_display }}{{asset.taxwrapper.cash_balance}}
+            </div>
+            <div class="col">
+                {{asset.taxwrapper.security.count}}
+            </div>
+            <div class="col">
+                <button
+                    class="btn btn-outline-light btn-sm collapse-arrow"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#items-{{ asset.id }}"
+                    aria-expanded="true"
+                    aria-label="Show items"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
+                    </svg>
+
+                </button>
+                
+            </div>
+            <div class="row">
+                <div class="collapse mt-2" id="items-{{ asset.id }}">
+                    <div
+                        class="table-responsive "
+                    >
+                        <table
+                            class="table table-black"
+                        >
+                            <thead>
+                                <tr>
+                                    <th scope="col">Name :</th>
+                                    <th scope="col">Ticker :</th>
+                                    <th scope="col">Share count :</th>
+                                    <th scope="col">Value :</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-group-divider">
+                                {% for item in asset.taxwrapper.security.all %}
+                                <tr>
+                                    <th scope="row">{{item.name}}</td>
+                                    <td>{{item.ticker_code}}</td>
+                                    <td>{{item.shares_count}}</td>
+                                    <td>{{item.value}}</td>
+                                    <td>Detail</td>
+                                </tr>
+                                {% empty %}
+                                    <div class="text-secondary small">Aucun article</div>
+                                {% endfor %}
+                                
+                               
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                
+                </div>
+
+            </div>
+        </div>
