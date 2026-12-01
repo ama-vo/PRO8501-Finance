@@ -28,6 +28,7 @@ urlpatterns = [
     path('logout/', logout_user, name='logout'),
     path('totp/', include('authentification.urls')),
     path('market/', include('market.urls')),
+    path('transaction/', include('transaction.urls')),
 ]
 
 

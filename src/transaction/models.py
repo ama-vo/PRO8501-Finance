@@ -2,8 +2,16 @@ from django.db import models
 
 class Transaction(models.Model):
     id = models.AutoField(primary_key=True)
-    idCredit = models.ForeignKey('Asset', on_delete=models.CASCADE)
-    idDebit = models.ForeignKey('Asset', on_delete=models.CASCADE)
+    idCredit = models.ForeignKey(
+        'Asset.Asset',
+        on_delete=models.CASCADE,
+        related_name='credited_transactions',
+    )
+    idDebit = models.ForeignKey(
+        'Asset.Asset',
+        on_delete=models.CASCADE,
+        related_name='debited_transactions',
+    )
     idPeriodicTransaction = models.ForeignKey('PeriodicTransaction', on_delete=models.CASCADE, null=True, blank=True)
     idCategories = models.ForeignKey('TransactionCategories', on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=100)
@@ -12,8 +20,16 @@ class Transaction(models.Model):
 
 class PeriodicTransaction(models.Model):
     id = models.AutoField(primary_key=True)
-    idCredit = models.ForeignKey('Asset', on_delete=models.CASCADE)
-    idDebit = models.ForeignKey('Asset', on_delete=models.CASCADE)
+    idCredit = models.ForeignKey(
+        'Asset.Asset',
+        on_delete=models.CASCADE,
+        related_name='credited_periodic_transactions',
+    )
+    idDebit = models.ForeignKey(
+        'Asset.Asset',
+        on_delete=models.CASCADE,
+        related_name='debited_periodic_transactions',
+    )
     idCategories = models.ForeignKey('TransactionCategories', on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=100)
     frequency = models.IntegerField(help_text="Frequency in days")

@@ -61,6 +61,16 @@
                                     >
                                         Research
                                     </a>
+                                    <a class="nav-link {% if request.resolver_match.url_name == 'create' %}active{% endif %} py-1"
+                                        href="{% url 'create' %}"
+                                    >
+                                        Create
+                                    </a>
+                                    <a class="nav-link {% if request.resolver_match.url_name == 'historic' %}active{% endif %} py-1"
+                                        href="{% url 'historic' %}"
+                                    >
+                                        Historic
+                                    </a>
                                 </li>
                             {% endif %}
                         </ul>
