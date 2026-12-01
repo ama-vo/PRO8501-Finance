@@ -43,7 +43,7 @@ class TransactionCategories(models.Model):
     type = models.CharField(max_length=100, help_text="Type of transaction category, e.g.," \
         " 'life expenses', 'investment', 'interest', 'salary', etc.")
     typePrecision = models.CharField(max_length=100, null=True, blank=True, help_text="" \
-        "Name of the transaction category, e.g., 'groceries', 'train to London', 'dividends " \
+        "Name of the transaction category, e.g. : 'groceries', 'train to London', 'dividends " \
         "of GE', 'salary from Thales', etc.")
 
     
