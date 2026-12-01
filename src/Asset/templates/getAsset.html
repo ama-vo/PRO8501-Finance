@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row ">
+    <div class="col-3 ">
+        <p class="text-secondary text-start">Assets > {{security.taxwrapper_link.name}} > {{security.name}}</p>
+    </div>
+</div>
+<div class="row">
+
+    <div class=" col d-flex align-items-baseline text-light gap-2">
+
+      <h2>{{security.name}}</h2>
+      <span class="font-monospace fw-medium text-secondary">{{ security.ticker_code }}</span>
+
+    </div>
+    <div class="col ms-auto text-end">
+        <div class="text-secondary ">
+            Last close: {{last_date}}
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col">
+        <p class="card-text badge rounded-pill border text-secondary">{{ security.type }}</p>
+        <p class="card-text badge rounded-pill border text-secondary">{{ security.taxwrapper_link.tax_wrapper_type }}</p>
+    </div>
+    <div class="col ms-auto text-end">
+        <div class="h2 text-light">
+            {{last_close}} {{security.get_devise_display}}
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col me-2   card bg-black text-white rounded-4 border-secondary">
+        <p class="text-secondary small mt-2">Invested :</p>
+        <p class="align-self-center  h5">{{security.value}} {{security.get_devise_display}}</p>
+    </div>
+    <div class="col me-2  card bg-black text-white rounded-4 border-secondary">
+        <p class="text-secondary small mt-2">Current value :</p>
+        <p class="align-self-center  h5">{{current_value}} {{security.get_devise_display}}</p>
+    </div>
+    <div class="col me-2  card bg-black text-white rounded-4 border-secondary">
+        <p class="text-secondary small mt-2">Gain/Loss :</p>
+        <p class="align-self-center  h5">{{gain}} {{security.get_devise_display}}</p>
+    </div>
+    <div class="col me-2  card bg-black text-white rounded-4 border-secondary">
+        <p class="text-secondary small mt-2">Shares :</p>
+        <p class="align-self-center  h5">{{security.shares_count}} {{security.get_devise_display}}</p>
+    </div>
+    <div class="col me-2  card bg-black text-white rounded-4 border-secondary">
+        <p class="text-secondary small mt-2">Buy price :</p>
+        <p class="align-self-center  h5">{{buy_price}} {{security.get_devise_display}}</p>
+    </div>
+</div>
+
+{% endblock %}

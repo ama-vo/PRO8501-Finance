@@ -1,12 +1,12 @@
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_required
-
+from market.services import get_history
 import financedatabase as fd
 
 from Asset.forms import CryptocurrencyForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
-from .models import Asset, CurrentAccount
-from .functions import search_tickers
+from .models import Asset, CurrentAccount, Security
+from .functions import get_ticker, search_tickers
 
 
 ASSET_FORMS = {
@@ -131,4 +131,58 @@ def deleteAsset(request, asset_id):
 
     assets = request.user.actif.all()
     return render(request, "assetDescription.html", {"assets": assets})
-                 
+
+@login_required
+def getAsset(request,asset_id):
+
+    security = get_object_or_404(Security, id=asset_id, user=request.user)
+    history = get_history(security.ticker_code, start=security.Opendate)
+
+    if history:
+        prices = history["values"]
+        last_close = prices[-1]
+        
+        dates = history['labels']
+        last_date = dates[-1]
+        
+        current_value = round(last_close * security.shares_count,2)
+        gain = round(current_value - security.value,2)
+
+        actual_values =[]
+
+        for price in prices:
+
+            actual_values.append(round(price*security.shares_count,2))
+
+        chart_value = {
+            "labels": dates,
+            "values": actual_values,
+            "invested": security.value,
+        }
+
+        context = {
+            "security": security,
+            "history": history,
+            "prices": prices,
+            "last_close": last_close,
+            "dates": dates,
+            "last_date": last_date,
+            "current_value": current_value,
+            "gain": gain,
+            "actual_values": actual_values,
+            "chart_value": chart_value,
+        }
+
+        if security.shares_count:
+            context["buy_price"] = round(security.value / security.shares_count, 2)
+
+        if security.taxwrapper_link.value:
+            context["wrapper_share"] = round(security.value / security.taxwrapper_link.value * 100, 1)
+
+        if security.security_type in ("SS", "ETF"):
+            context["company"] = get_ticker(security.security_type, security.ticker_code)
+    
+
+
+    return render(request,"getAsset.html", context)
+
