@@ -37,33 +37,34 @@
                     <div
                         class="table-responsive "
                     >
-                        <table
+                        <table 
                             class="table table-black"
-                        >
+                            >
                             <thead>
                                 <tr>
                                     <th scope="col">Name :</th>
                                     <th scope="col">Ticker :</th>
                                     <th scope="col">Share count :</th>
                                     <th scope="col">Value :</th>
+                                    <th scope="col"></th>
                                 </tr>
                             </thead>
                             <tbody class="table-group-divider">
                                 {% for item in asset.taxwrapper.security.all %}
                                 <tr>
-                                    <th scope="row">{{item.name}}</td>
-                                    <td>{{item.ticker_code}}</td>
-                                    <td>{{item.shares_count}}</td>
-                                    <td>{{item.value}}</td>
-                                    <td>
-                                        Detail
+                                    <th scope="row">{{ item.name }}</th>
+                                    <td>{{ item.ticker_code }}</td>
+                                    <td>{{ item.shares_count }}</td>
+                                    <td>{{ item.value }}</td>
+                                    <td class="text-end">
+                                        <a href="{% url 'get_asset' item.id %}" class="btn btn-outline-light btn-sm">Details</a>
                                     </td>
                                 </tr>
                                 {% empty %}
-                                    <div class="text-secondary small">Aucun article</div>
+                                <tr>
+                                    <td colspan="5" class="text-secondary small">No stocks in this wrapper</td>
+                                </tr>
                                 {% endfor %}
-                                
-                               
                             </tbody>
                         </table>
                     </div>
