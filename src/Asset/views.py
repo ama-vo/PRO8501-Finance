@@ -139,6 +139,10 @@ def getAsset(request,asset_id):
     history = get_history(security.ticker_code, start=security.Opendate)
 
     if history:
+        
+        ticker_info = get_ticker(security.security_type,security.ticker_code)
+        
+        
         prices = history["values"]
         last_close = prices[-1]
         
@@ -171,6 +175,7 @@ def getAsset(request,asset_id):
             "gain": gain,
             "actual_values": actual_values,
             "chart_value": chart_value,
+            "ticker_info": ticker_info,
         }
 
         if security.shares_count:
