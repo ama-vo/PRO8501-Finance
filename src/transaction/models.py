@@ -40,10 +40,10 @@ class PeriodicTransaction(models.Model):
 class TransactionCategories(models.Model):
     id = models.AutoField(primary_key=True)
     idutilisateur = models.ForeignKey('authentification.FinanceUser', on_delete=models.CASCADE)
-    type = models.CharField(max_length=100, help_text="Type of transaction category, e.g.," \
-        " 'life expenses', 'investment', 'interest', 'salary', etc.")
+    type = models.CharField(max_length=100, help_text="Type of transaction category e.g.," \
+        " 'sport', 'travel', 'interest', 'salary', etc.")
     typePrecision = models.CharField(max_length=100, null=True, blank=True, help_text="" \
-        "Name of the transaction category, e.g. : 'groceries', 'train to London', 'dividends " \
+        "Name of the transaction category e.g. : 'dance', 'La Plagne trip 27', 'dividends " \
         "of GE', 'salary from Thales', etc.")
 
     

@@ -6,13 +6,46 @@ from .forms import TransactionCategoryForm
 from .models import TransactionCategories
 
 
+def _specific_names_for_user(user, category_type):
+    return (
+        TransactionCategories.objects.filter(
+            idutilisateur=user,
+            type=category_type,
+        )
+        .exclude(typePrecision__isnull=True)
+        .exclude(typePrecision="")
+        .order_by("typePrecision")
+        .values_list("typePrecision", flat=True)
+        .distinct()
+    )
+
+
 @login_required(login_url="login")
 def create(request):
-    category_form = TransactionCategoryForm()
+    if request.headers.get("HX-Request") == "true":
+        category_type = request.GET.get("type", "")
+        return render(
+            request,
+            "create/category.html",
+            {
+                "category_form": TransactionCategoryForm(
+                    initial={"type": category_type},
+                    user=request.user,
+                ),
+                "category_types": (),
+                "specific_names": _specific_names_for_user(
+                    request.user,
+                    category_type,
+                ),
+                "active_tab": "category",
+            },
+        )
+
+    category_form = TransactionCategoryForm(user=request.user)
     active_tab = "debit"
 
     if request.method == "POST":
-        category_form = TransactionCategoryForm(request.POST)
+        category_form = TransactionCategoryForm(request.POST, user=request.user)
         active_tab = "category"
 
         if category_form.is_valid():
@@ -28,7 +61,7 @@ def create(request):
         .values_list("type", flat=True)
         .distinct()
     )
-
+    category_type = category_form["type"].value()
     return render(
         request,
         "create.html",
@@ -36,6 +69,11 @@ def create(request):
             "category_form": category_form,
             "active_tab": active_tab,
             "category_types": category_types,
+            "specific_names": (
+                _specific_names_for_user(request.user, category_type)
+                if category_type
+                else ()
+            ),
         },
     )
 

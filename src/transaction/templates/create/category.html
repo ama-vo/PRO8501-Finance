@@ -29,6 +29,12 @@
                         Type of transaction category, e.g. : 'life expenses', 'investment',
                         'interest', 'salary', etc.
                     </div>
+                {% elif field.name == "typePrecision" %}
+                    <datalist id="category-specific-name-options">
+                        {% for specific_name in specific_names %}
+                            <option value="{{ specific_name }}"></option>
+                        {% endfor %}
+                    </datalist>
                 {% elif field.help_text %}
                     <div class="form-text text-white-50">{{ field.help_text }}</div>
                 {% endif %}
