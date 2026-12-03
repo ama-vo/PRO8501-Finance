@@ -26,6 +26,7 @@ class FinanceUser(AbstractUser):
         default=""
     )
 
+    totp_secret = models.CharField(max_length=64, blank=True, default="")
     riskProfile = models.CharField(max_length=1,choices=[("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5"), ("6", "6")], default="1")
 
 
