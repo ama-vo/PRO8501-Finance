@@ -46,7 +46,7 @@
         {% if gain < 0  %}
             <p class="align-self-center text-danger h5">{{gain}} {{security.get_devise_display}}</p>
         {% elif gain >= 0 %}
-            <p class="align-self-center text-success h5">{{gain}} {{security.get_devise_display}}</p>
+            <p class="align-self-center text-success h5">+ {{gain}} {{security.get_devise_display}}</p>
         {% endif %}
     </div>
     <div class="col me-2  card bg-black text-white rounded-4 border-secondary">
