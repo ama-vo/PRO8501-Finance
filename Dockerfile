@@ -17,4 +17,4 @@ RUN chmod +x /app/entrypoint.sh
 
 ENTRYPOINT [ "./entrypoint.sh" ]
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "taurus_capital.wsgi:application"]
+CMD ["daphne", "-b", "0.0.0.0", "-p", "8000", "taurus_capital.asgi:application"]

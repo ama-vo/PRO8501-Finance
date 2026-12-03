@@ -10,6 +10,7 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -21,6 +22,7 @@ INSTALLED_APPS = [
     'authentification',
     'market',
     'Asset',
+    'alerts',
 ]
 
 MIDDLEWARE = [
@@ -57,6 +59,14 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'taurus_capital.wsgi.application'
+ASGI_APPLICATION = 'taurus_capital.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {'hosts': [os.environ.get('REDIS_URL', 'redis://127.0.0.1:6379')]},
+    },
+}
 
 if os.environ.get('DB_HOST'):
     DATABASES = {

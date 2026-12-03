@@ -26,7 +26,6 @@
             <nav class="navbar navbar-expand-sm navbar-dark py-1 me-4 ms-4 mt-3 fixed-top" style="background-color: #000000;">
                 <div class="container-fluid px-3">
 
-                    <!-- Logo -->
                     <a class="navbar-brand py-0 me-4" href="{% url 'index' %}">
                         <img
                             src="{% static 'logo_taurus_capital.png' %}"
@@ -36,7 +35,6 @@
                         >
                     </a>
 
-                    <!-- Bouton navigation mobile -->
                     <button
                         class="navbar-toggler d-lg-none"
                         type="button"
@@ -51,7 +49,6 @@
 
                     <div class="collapse navbar-collapse" id="collapsibleNavId">
 
-                        <!-- Navigation principale -->
                         <ul class="navbar-nav me-auto">
                             {% if user.is_authenticated %}
                                 <li class="nav-item">
@@ -62,17 +59,23 @@
                                         Research
                                     </a>
                                 </li>
+                                <li class="nav-item">
+                                    <a
+                                        class="nav-link {% if request.resolver_match.url_name == 'alerts' %}active{% endif %} py-1"
+                                        href="{% url 'alerts' %}"
+                                    >
+                                        Alerts
+                                    </a>
+                                </li>
                             {% endif %}
                         </ul>
 
-                        <!-- Partie droite : compte utilisateur -->
                         <ul class="navbar-nav my-0 gap-3 align-items-sm-center">
 
                             {% if user.is_authenticated %}
 
                                 <li class="nav-item dropdown">
 
-                                    <!-- Avatar avec première lettre du username -->
                                     <button
                                         class="nav-link btn btn-link account-menu-toggle dropdown-toggle d-flex align-items-center"
                                         id="accountDropdown"
@@ -87,13 +90,11 @@
                                         </span>
                                     </button>
 
-                                    <!-- Menu déroulant -->
                                     <ul
                                         class="dropdown-menu dropdown-menu-end"
                                         aria-labelledby="accountDropdown"
                                     >
 
-                                        <!-- Nom utilisateur -->
                                         <li>
                                             <span class="dropdown-item-text text-muted">
                                                 {{ user.username }}
@@ -104,7 +105,13 @@
                                             <hr class="dropdown-divider">
                                         </li>
 
-                                        <!-- Déconnexion -->
+                                        <li>
+                                            <button type="button" id="enable-notifications" class="dropdown-item">
+                                                <i class="bi bi-bell me-2" aria-hidden="true"></i>
+                                                Enable notifications
+                                            </button>
+                                        </li>
+
                                         <li>
                                             <form method="post" action="{% url 'logout' %}">
                                                 {% csrf_token %}
@@ -122,7 +129,6 @@
 
                             {% else %}
 
-                                <!-- Connexion -->
                                 <li class="nav-item">
                                     <a
                                         class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}"
@@ -132,7 +138,6 @@
                                     </a>
                                 </li>
 
-                                <!-- Inscription -->
                                 <li class="nav-item">
                                     <a
                                         class="nav-link {% if request.resolver_match.url_name == 'signup' %}active{% endif %}"
@@ -151,24 +156,25 @@
             </nav>
         </header>
 
-        <!-- Contenu principal -->
         <main class="{% block main_class %}container{% endblock %}">
             {% block content %}
 
             {% endblock %}
         </main>
 
-        <!-- Footer -->
         <footer>
-            <!-- place footer here -->
         </footer>
 
-        <!-- Bootstrap JavaScript -->
         <script
             src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
             crossorigin="anonymous"
         ></script>
+
+        {% if user.is_authenticated %}
+            <div id="alert-toasts" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+            <script src="{% static 'alerts/alerts.js' %}"></script>
+        {% endif %}
 
         {% block extra_js %}{% endblock %}
 

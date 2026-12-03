@@ -1,14 +1,16 @@
-
 const API_URL = document.getElementById("research-page").dataset.apiUrl;
 
 const form = document.getElementById("stock-form");
 const symbolInput = document.getElementById("symbol");
 const periodButtons = document.querySelectorAll("#periods button");
 const errorBox = document.getElementById("stock-error");
+const createAlertLink = document.getElementById("create-alert");
+const ALERTS_URL = createAlertLink.getAttribute("href");
 
 const titleEl = document.getElementById("stock-symbol");
 const priceEl = document.getElementById("stock-price");
 const variationEl = document.getElementById("stock-variation");
+const liveBadge = document.getElementById("live-badge");
 
 const logoEl = document.getElementById("stock-logo");
 const logoFallbackEl = document.getElementById("stock-logo-fallback");
@@ -19,6 +21,7 @@ let chart = null;
 let currentPeriod = "1y";
 let requestId = 0;
 let displayedSymbol = null;
+let liveTimer = null;
 
 const COMPANY_DOMAINS = {
     "AAPL": "apple.com",
@@ -52,8 +55,6 @@ const COMPANY_DOMAINS = {
     "PYPL": "paypal.com"
 };
 
-
-// Affichage du logo
 function updateCompanyLogo(symbol) {
 
     const normalizedSymbol = symbol.trim().toUpperCase();
@@ -81,19 +82,14 @@ function updateCompanyLogo(symbol) {
     logoEl.alt = `Logo de ${normalizedSymbol}`;
 }
 
-
-// Configuration Chart.js
 Chart.defaults.color = "#adb5bd";
 Chart.defaults.borderColor = "rgba(255, 255, 255, 0.08)";
-
 
 function showError(message) {
     errorBox.textContent = message;
     errorBox.classList.toggle("d-none", !message);
 }
 
-
-// Récupération des données
 async function loadHistory() {
 
     const symbol = symbolInput.value.trim();
@@ -120,7 +116,6 @@ async function loadHistory() {
         try {
             data = await response.json();
         } catch {
-            // Réponse non JSON
         }
 
         if (myRequest !== requestId) return;
@@ -143,32 +138,11 @@ async function loadHistory() {
     }
 }
 
-
-// Mise à jour du graphique
-function drawChart(data) {
-
-    if (!data.values || data.values.length === 0) {
-        showError("Aucune donnée disponible pour ce ticker.");
-        return;
-    }
-
-    const first = data.values[0];
-    const last = data.values[data.values.length - 1];
+function updatePriceLabels(first, last) {
 
     const change = first ? ((last - first) / first) * 100 : 0;
-
     const isUp = change >= 0;
-    const color = isUp ? "#22c55e" : "#ef4444";
 
-    // Informations de l'entreprise
-    titleEl.textContent = data.symbol;
-
-    if (displayedSymbol !== data.symbol) {
-        updateCompanyLogo(data.symbol);
-        displayedSymbol = data.symbol;
-    }
-
-    // Prix
     priceEl.textContent = last.toLocaleString("fr-FR", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -180,6 +154,28 @@ function drawChart(data) {
     variationEl.className =
         "fs-6 " + (isUp ? "text-success" : "text-danger");
 
+    return isUp;
+}
+
+function drawChart(data) {
+
+    if (!data.values || data.values.length === 0) {
+        showError("Aucune donnée disponible pour ce ticker.");
+        return;
+    }
+
+    const isUp = updatePriceLabels(data.values[0], data.values[data.values.length - 1]);
+    const color = isUp ? "#22c55e" : "#ef4444";
+
+    titleEl.textContent = data.symbol;
+    createAlertLink.href = `${ALERTS_URL}?symbol=${encodeURIComponent(data.symbol)}`;
+
+    if (displayedSymbol !== data.symbol) {
+        updateCompanyLogo(data.symbol);
+        displayedSymbol = data.symbol;
+        liveBadge.classList.add("d-none");
+        document.dispatchEvent(new CustomEvent("watch-symbols", {detail: [data.symbol]}));
+    }
 
     if (!chart) {
 
@@ -234,7 +230,6 @@ function drawChart(data) {
         return;
     }
 
-
     chart.data.labels = data.labels;
 
     chart.data.datasets[0].label = data.symbol;
@@ -246,7 +241,6 @@ function drawChart(data) {
     chart.update("none");
 }
 
-
 form.addEventListener("submit", (event) => {
 
     event.preventDefault();
@@ -254,7 +248,6 @@ form.addEventListener("submit", (event) => {
     loadHistory();
 
 });
-
 
 periodButtons.forEach((button) => {
 
@@ -272,9 +265,7 @@ periodButtons.forEach((button) => {
 
 });
 
-
 loadHistory();
-
 
 setInterval(() => {
 
@@ -284,3 +275,24 @@ setInterval(() => {
 
 }, REFRESH_INTERVAL);
 
+document.addEventListener("price-tick", (event) => {
+
+    const tick = event.detail;
+
+    if (!chart || tick.symbol !== displayedSymbol) return;
+
+    const values = chart.data.datasets[0].data;
+    values[values.length - 1] = Number(tick.price);
+
+    const isUp = updatePriceLabels(values[0], values[values.length - 1]);
+    const color = isUp ? "#22c55e" : "#ef4444";
+
+    chart.data.datasets[0].borderColor = color;
+    chart.data.datasets[0].backgroundColor = color + "22";
+    chart.update("none");
+
+    liveBadge.classList.remove("d-none");
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => liveBadge.classList.add("d-none"), 60 * 1000);
+
+});
