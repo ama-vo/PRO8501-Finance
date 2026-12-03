@@ -4,7 +4,6 @@ from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 from authentification.models import FinanceUser
-from allauth.account.models import EmailAddress
 import pyotp
 
 PENDING_TOTP_USER_SESSION_KEY = "pending_totp_user_id"
@@ -136,11 +135,6 @@ def signup(request):
             password=password,
             address="",
             phone="",
-        )
-        EmailAddress.objects.create(
-            user=new_user,
-            email=email,
-            primary=True,
         )
         request.session[PENDING_TOTP_USER_SESSION_KEY] = new_user.pk
         request.session[PENDING_TOTP_ENROLLMENT_SECRET_SESSION_KEY] = pyotp.random_base32()

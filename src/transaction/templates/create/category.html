@@ -35,6 +35,7 @@
                             <option value="{{ specific_name }}"></option>
                         {% endfor %}
                     </datalist>
+                    <div class="form-text text-white-50">{{ field.help_text }}</div>
                 {% elif field.help_text %}
                     <div class="form-text text-white-50">{{ field.help_text }}</div>
                 {% endif %}

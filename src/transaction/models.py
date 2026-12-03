@@ -5,11 +5,15 @@ class Transaction(models.Model):
     idCredit = models.ForeignKey(
         'Asset.Asset',
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name='credited_transactions',
     )
     idDebit = models.ForeignKey(
         'Asset.Asset',
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name='debited_transactions',
     )
     idPeriodicTransaction = models.ForeignKey('PeriodicTransaction', on_delete=models.CASCADE, null=True, blank=True)
