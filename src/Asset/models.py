@@ -15,7 +15,6 @@ class Asset(models.Model):
         TW = 'Tax Wrappers' 
         SC = 'Stocks' 
         PE = 'Private Equity'
-        CRY = 'Cryptocurrency'
         PP = 'Personal Property' 
         RE = 'Real Estate'
 
@@ -83,7 +82,7 @@ class Security(Asset):
 
         SS = 'SS', 'Single Stock'
         ETF = 'ETF','Exchange Traded Fund'
-        BO = 'Bond' 
+        CRY = 'CRY','Cryptocurrencies' 
     ticker_code = models.CharField(max_length=12)
     shares_count = models.FloatField()
     security_type = models.CharField(choices=Securities_Type)
@@ -105,16 +104,6 @@ class PrivateEquity(Asset):
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.PE
             super().save(*args, **kwargs)
-
-class Cryptocurrency(Asset):
-
-    codeSlugCoinGecko = models.IntegerField()
-    numberFundUnit = models.FloatField()
-
-    def save(self, *args, **kwargs):
-            self.type = Asset.Asset_Type.CRY
-            super().save(*args, **kwargs)
-
 class Furniture(Asset): 
 
     BuyingDate = models.DateField()

@@ -1,7 +1,7 @@
 from django import forms
 from .models import (
     CurrentAccount, SavingAccount, TaxWrapper, 
-    Security, PrivateEquity, Cryptocurrency, Furniture, RealEstate
+    Security, PrivateEquity, Furniture, RealEstate
 )
 
 class CurrentAccountForm(forms.ModelForm):
@@ -29,10 +29,7 @@ class PrivateEquityForm(forms.ModelForm):
         model = PrivateEquity
         fields = ['name', 'Opendate', 'devise', 'value', 'codeLEI', 'numberFundUnit']
 
-class CryptocurrencyForm(forms.ModelForm):
-    class Meta:
-        model = Cryptocurrency
-        fields = ['name', 'Opendate', 'devise', 'value', 'codeSlugCoinGecko', 'numberFundUnit']
+
 
 class FurnitureForm(forms.ModelForm):
     class Meta:

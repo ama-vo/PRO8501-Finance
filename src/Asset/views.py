@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from market.services import get_history
 import financedatabase as fd
 
-from Asset.forms import CryptocurrencyForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
+from Asset.forms import CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
 from .models import Asset, CurrentAccount, Security
 from .functions import get_ticker, search_tickers
 
@@ -15,7 +15,6 @@ ASSET_FORMS = {
     'Tw': TaxWrapperForm,
     'Sc': SecurityForm,
     'Pe': PrivateEquityForm,
-    'Cry': CryptocurrencyForm,
     'Pp': FurnitureForm,
     'Re': RealEstateForm,
 }
@@ -112,7 +111,7 @@ def tickerSearch(request):
     print(security_type)
     search = request.GET.get("ticker_code", "").strip()
 
-    if security_type != "ETF" and security_type != "SS":
+    if security_type != "ETF" and security_type != "SS" and security_type != "CRY":
         return HttpResponse('<div class="text-secondary small">No catalogue for bonds. Enter the ticker by hand.</div>')
 
     if len(search) < 2:

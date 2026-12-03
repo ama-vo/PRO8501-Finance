@@ -4,6 +4,7 @@ import financedatabase as fd
 SECURITY_TYPE_BASE = {
     'SS': fd.Equities().select(only_primary_listing=True, exclude_delisted=True),
     'ETF': fd.ETFs().select(only_primary_listing=True, exclude_delisted=True),
+    'CRY': fd.Cryptos().select()
 }
 
 
