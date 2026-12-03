@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="py-4 text-white">
+
+    <div class="d-flex align-items-baseline justify-content-between mb-3">
+        <h1 class="h3 mb-0">Price alerts</h1>
+        <span class="text-secondary">{{ active_count }} of {{ max_alerts }} active</span>
+    </div>
+
+    {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <form method="post" class="card bg-black text-white rounded-4 border-secondary p-3 mb-3" novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endfor %}
+        <div class="row g-2 align-items-start">
+            <div class="col-md-3">
+                {{ form.symbol }}
+                {% for error in form.symbol.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3">
+                {{ form.direction }}
+            </div>
+            <div class="col-md-3">
+                {{ form.target_price }}
+                {% for error in form.target_price.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-light w-100">Create alert</button>
+            </div>
+        </div>
+        <div id="price-hint" class="text-secondary small mt-2" data-url="{% url 'alert_price' symbol='SYMBOL' %}"></div>
+    </form>
+
+    <section class="card bg-black text-white rounded-4 border-secondary mb-4">
+        {% for alert in alerts %}
+            <div class="d-flex align-items-center gap-3 px-3 py-2 {% if not forloop.last %}border-bottom border-secondary-subtle{% endif %}">
+                <div class="flex-grow-1">
+                    <span class="fw-semibold">{{ alert.symbol }}</span>
+                    <span class="text-secondary">{{ alert.get_direction_display|lower }} {{ alert.target_display }}</span>
+                    {% if alert.last_triggered_at %}
+                        <span class="text-secondary small">
+                            · triggered on <time datetime="{{ alert.last_triggered_at|date:'c' }}">{{ alert.last_triggered_at|date:'j M Y, H:i' }} UTC</time>
+                        </span>
+                    {% endif %}
+                </div>
+                {% if alert.status == 'active' %}
+                    <span class="badge text-bg-success">Active</span>
+                {% else %}
+                    <span class="badge text-bg-secondary">Paused</span>
+                {% endif %}
+                <form method="post" action="{% url 'alert_toggle' alert.pk %}">
+                    {% csrf_token %}
+                    {% if alert.status == 'active' %}
+                        <button type="submit" class="btn btn-sm btn-outline-light" title="Pause" aria-label="Pause">
+                            <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-sm btn-outline-light" title="Reactivate" aria-label="Reactivate">
+                            <i class="bi bi-play-fill" aria-hidden="true"></i>
+                        </button>
+                    {% endif %}
+                </form>
+                <form method="post" action="{% url 'alert_delete' alert.pk %}" onsubmit="return confirm('Delete this alert?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Delete" aria-label="Delete">
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        {% empty %}
+            <div class="p-4 text-center text-secondary">
+                No alerts yet. Create one with the form above.
+            </div>
+        {% endfor %}
+    </section>
+
+    {% if triggers %}
+        <h2 class="h5 mb-2">History</h2>
+        <section class="card bg-black text-white rounded-4 border-secondary">
+            {% for trigger in triggers %}
+                <div class="d-flex align-items-center gap-3 px-3 py-2 {% if not forloop.last %}border-bottom border-secondary-subtle{% endif %}">
+                    <div class="flex-grow-1">
+                        <span class="fw-semibold">{{ trigger.alert.symbol }}</span>
+                        <span class="text-secondary">{{ trigger.alert.get_direction_display|lower }} {{ trigger.alert.target_display }}</span>
+                    </div>
+                    <span>{{ trigger.price_display }}</span>
+                    <time class="text-secondary small" datetime="{{ trigger.triggered_at|date:'c' }}">{{ trigger.triggered_at|date:'j M Y, H:i' }} UTC</time>
+                    {% if trigger.email_sent_at %}
+                        <i class="bi bi-envelope-check text-secondary" title="Email sent" aria-label="Email sent"></i>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'alerts/alert_list.js' %}"></script>
+{% endblock %}

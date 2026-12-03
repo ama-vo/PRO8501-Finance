@@ -1,3 +1,18 @@
+x-app-environment: &app-environment
+  DB_NAME: ${NAME_DB}
+  DB_USER: ${USERNAME_DB}
+  DB_PASSWORD: ${PASSWORD_DB}
+  DB_HOST: db
+  DB_PORT: 5432
+  REDIS_URL: redis://redis:6379
+  EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+  EMAIL_HOST: ${EMAIL_HOST:-}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+
 services:
   db:
     image: postgres:16-alpine
@@ -16,6 +31,15 @@ services:
       timeout: 3s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: taurus-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
   web-app: 
     build: .
     container_name: taurus-web-app
@@ -23,21 +47,23 @@ services:
       - "8000:8000"
     volumes:
       - static_volume:/app/staticfiles
-    environment:
-      DB_NAME: ${NAME_DB}
-      DB_USER: ${USERNAME_DB}
-      DB_PASSWORD: ${PASSWORD_DB}
-      DB_HOST: db
-      DB_PORT: 5432
-      EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
-      EMAIL_HOST: ${EMAIL_HOST:-}
-      EMAIL_PORT: ${EMAIL_PORT:-587}
-      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
-      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
-      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
-      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+    environment: *app-environment
     depends_on:
       db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  alert-worker:
+    build: .
+    container_name: taurus-alert-worker
+    entrypoint: ["python", "manage.py", "run_alert_worker"]
+    restart: unless-stopped
+    environment: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   nginx-srv:
