@@ -290,17 +290,16 @@ def _history_row(event):
     else:
         amount_class = ""
 
+    if event.event_type == HistoryEvent.EventType.ASSET_CREATED:
+        display_name = event.name or "Account creation"
+    elif event.event_type == HistoryEvent.EventType.ASSET_DELETED:
+        display_name = ""
+    else:
+        display_name = event.name
+
     return {
         "event": event,
-        "display_name": (
-            ""
-            if event.event_type
-            in (
-                HistoryEvent.EventType.ASSET_CREATED,
-                HistoryEvent.EventType.ASSET_DELETED,
-            )
-            else event.name
-        ),
+        "display_name": display_name,
         "amount_display": f"{amount:+.2f}" if amount is not None else "-",
         "amount_class": amount_class,
     }

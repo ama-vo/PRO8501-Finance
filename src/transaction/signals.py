@@ -10,7 +10,7 @@ from .models import HistoryEvent, Transaction
 
 
 def _asset_label(asset):
-    return f"{asset.get_type_display()} (#{asset.pk})"
+    return asset.name
 
 
 @receiver(post_save, sender=Transaction)
@@ -61,7 +61,8 @@ def record_asset_creation(sender, instance, created, **kwargs):
         user=instance.user,
         date=timezone.localdate(),
         to_name=_asset_label(instance),
-        name="",
+        name="Account creation",
+        amount=Decimal(str(instance.value)),
         event_type=HistoryEvent.EventType.ASSET_CREATED,
     )
 
