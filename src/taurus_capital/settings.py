@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'authentification',
     'market',
+    'transaction',
     'Asset',
     'alerts',
 ]

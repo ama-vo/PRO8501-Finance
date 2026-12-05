@@ -18,4 +18,5 @@ urlpatterns = [
     path('asset/delete/<int:asset_id>/', deleteAsset, name='asset_delete'),
     path('asset/get/<int:asset_id>/', getAsset, name="get_asset"),
     path('alerts/', include('alerts.urls')),
+    path('transaction/', include('transaction.urls')),
 ]
