@@ -1,7 +1,9 @@
 from django.contrib import admin
 from django.urls import include, path
 
-from authentification.views import index, login_user, logout_user, signup
+
+from authentification.views import index, login_user, signup, logout_user
+from Asset.views import deleteAsset, getAsset, homePageAsset, tickerSearch
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -11,5 +13,9 @@ urlpatterns = [
     path('logout/', logout_user, name='logout'),
     path('totp/', include('authentification.urls')),
     path('market/', include('market.urls')),
+    path('asset/', homePageAsset, name='asset'),
+    path("ticker_search/", tickerSearch, name="ticker_search"),
+    path('asset/delete/<int:asset_id>/', deleteAsset, name='asset_delete'),
+    path('asset/get/<int:asset_id>/', getAsset, name="get_asset"),
     path('alerts/', include('alerts.urls')),
 ]
