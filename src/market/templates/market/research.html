@@ -21,13 +21,17 @@
         <div class="col-auto">
             <button type="submit" class="btn btn-light">Afficher</button>
         </div>
+        <div class="col-auto">
+            <a id="create-alert" class="btn btn-outline-light" href="{% url 'alerts' %}">Create an alert</a>
+        </div>
         <div class="col-12 col-md-auto ms-md-auto">
             <div class="btn-group" role="group" id="periods" aria-label="Période">
-                <button type="button" class="btn btn-outline-light" data-period="7d">7J</button>
+		<button type="button" class="btn btn-outline-light" data-period="1d">1D</button>
+                <button type="button" class="btn btn-outline-light" data-period="7d">7D</button>
                 <button type="button" class="btn btn-outline-light" data-period="1mo">1M</button>
                 <button type="button" class="btn btn-outline-light" data-period="6mo">6M</button>
-                <button type="button" class="btn btn-outline-light active" data-period="1y">1A</button>
-                <button type="button" class="btn btn-outline-light" data-period="5y">5A</button>
+                <button type="button" class="btn btn-outline-light active" data-period="1y">1Y</button>
+                <button type="button" class="btn btn-outline-light" data-period="5y">5Y</button>
             </div>
         </div>
     </form>
@@ -44,6 +48,7 @@
                     <h2 id="stock-symbol" class="mb-0">&nbsp;</h2>
                     <span id="stock-price" class="fs-4"></span>
                     <span id="stock-variation" class="fs-6"></span>
+                    <span id="live-badge" class="badge text-bg-success d-none">Live</span>
                 </div>
             </div>
         </div>

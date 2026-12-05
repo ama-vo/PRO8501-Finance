@@ -1,19 +1,23 @@
 from django.db import models
-from authentification.models import FinanceUser 
+from authentification.models import FinanceUser
+import yfinance as yf
+from django.db.models import Sum
+from django.db.models.signals import post_delete, post_save, pre_save
+from django.dispatch import receiver
 
 
 
 class Asset(models.Model):
 
     class Asset_Type(models.TextChoices):
-        CC = 'Current Account', 'Cash' 
-        LB = 'Savings Accounts'
-        EF = 'Tax Wrappers' 
-        AC = 'Stocks' 
+        CA = 'Current Account' 
+        SA = 'Savings Accounts'
+        TW = 'Tax Wrappers' 
+        SC = 'Stocks' 
         PE = 'Private Equity'
         CRY = 'Cryptocurrency'
-        MOB = 'Personal Property' 
-        IMO = 'Real Estate'
+        PP = 'Personal Property' 
+        RE = 'Real Estate'
 
 
     class Devise(models.TextChoices):
@@ -25,6 +29,7 @@ class Asset(models.Model):
         CAD = 'Canadian Dollar', 'CA$' 
             
 
+    name = models.CharField(max_length=100)
     type = models.CharField(max_length=19, choices=Asset_Type)
     Opendate = models.DateField()
     Closedate = models.DateField(blank=True, null=True)
@@ -37,6 +42,10 @@ class CurrentAccount(Asset):
 
     interest_rate = models.FloatField(blank=True, null=True)
 
+    def save(self, *args, **kwargs):
+        self.type = Asset.Asset_Type.CA
+        super().save(*args, **kwargs)
+
 class SavingAccount(Asset):
 
     is_regulate = models.BooleanField()
@@ -44,40 +53,67 @@ class SavingAccount(Asset):
     gross_rate = models.FloatField() 
     net_rate = models.FloatField()
 
+    def save(self, *args, **kwargs):
+            self.type = Asset.Asset_Type.SA
+            super().save(*args, **kwargs)
+
 class TaxWrapper(Asset):
 
     class TaxWrapper_Type(models.TextChoices):
 
-        PEA = 'Equity Savings Plan'
-        CTO = 'Ordinary Securities Account'
-        LI = 'Life Insurance'
-        PER = 'Retirement Savings Plan'
+        PEA = 'PEA', 'Equity Savings Plan'
+        CTO = 'CTO','Ordinary Securities Account'
+        LI = 'LI','Life Insurance'
+        PER = 'PER','Retirement Savings Plan'
 
+    tax_wrapper_type = models.CharField(choices=TaxWrapper_Type)
     subscription_date = models.DateField()
     cash_balance = models.FloatField()
 
+    def securities_total(self):
+        return Security.objects.filter(taxwrapper_link=self).aggregate(total=Sum("value"))["total"] or 0
+
+    def save(self, *args, **kwargs):
+        self.type = Asset.Asset_Type.TW
+        super().save(*args, **kwargs)
+    
 class Security(Asset):
 
     class Securities_Type(models.TextChoices):
 
-        SS = 'Single Stock'
-        ETF = 'Exchange Traded Fund'
+        SS = 'SS', 'Single Stock'
+        ETF = 'ETF','Exchange Traded Fund'
         BO = 'Bond' 
     ticker_code = models.CharField(max_length=12)
     shares_count = models.FloatField()
     security_type = models.CharField(choices=Securities_Type)
     taxwrapper_link = models.ForeignKey(TaxWrapper,on_delete=models.CASCADE, related_name='security' )
 
+    def save(self, *args, **kwargs):
+            self.type = Asset.Asset_Type.SC
+            history = yf.Ticker(self.ticker_code).history(start=self.Opendate, period="5d")
+            stock_price = history['Close'].iloc[0]
+            self.shares_count = round(float(self.value) / stock_price, 3)
 
+            super().save(*args, **kwargs)
+            
 class PrivateEquity(Asset):
   
     codeLEI = models.CharField(max_length=20)
     numberFundUnit = models.FloatField()
 
+    def save(self, *args, **kwargs):
+            self.type = Asset.Asset_Type.PE
+            super().save(*args, **kwargs)
+
 class Cryptocurrency(Asset):
 
     codeSlugCoinGecko = models.IntegerField()
     numberFundUnit = models.FloatField()
+
+    def save(self, *args, **kwargs):
+            self.type = Asset.Asset_Type.CRY
+            super().save(*args, **kwargs)
 
 class Furniture(Asset): 
 
@@ -85,7 +121,34 @@ class Furniture(Asset):
     address = models.CharField(max_length=255, null=True)
     sellingPrice = models.FloatField(null=True)
 
+    def save(self, *args, **kwargs):
+            self.type = Asset.Asset_Type.PP
+            super().save(*args, **kwargs)
+
 class RealEstate(Asset):
 
     address = models.CharField(max_length=255)
     sellingPrice = models.FloatField(null=True)
+
+    def save(self, *args, **kwargs):
+            self.type = Asset.Asset_Type.RE
+            super().save(*args, **kwargs)
+
+
+@receiver(pre_save, sender=TaxWrapper)
+def compute_wrapper_value(sender, instance, **kwargs):
+    instance.value = instance.cash_balance
+    if instance.pk:
+        instance.value += instance.securities_total()
+
+
+@receiver(post_save, sender=Security)
+def tax_wrapper_value_update(sender,instance, **kwargs):
+
+     instance.taxwrapper_link.save()
+
+@receiver(post_delete,sender=Security)
+def tax_wrapper_on_delete_security(sender,instance,**kwargs):
+     tax_wrapper = TaxWrapper.objects.filter(pk=instance.taxwrapper_link).first()
+     if tax_wrapper:
+          tax_wrapper.save()

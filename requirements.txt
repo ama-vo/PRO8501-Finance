@@ -1,8 +1,15 @@
 asgiref==3.12.1
-Django==6.1.2
+django
 gunicorn==26.2.0
 sqlparse==0.6.0
 psycopg[binary]
 yfinance
 django-allauth
 pyotp
+segno
+websockets
+channels==4.3.2
+daphne
+channels-redis==4.3.0
+redis>=5,<6
+financedatabase

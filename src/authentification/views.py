@@ -1,11 +1,12 @@
-
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 from authentification.models import FinanceUser
 import pyotp
+import segno
 
+TOTP_ISSUER_NAME = "Taurus Capital"
 PENDING_TOTP_USER_SESSION_KEY = "pending_totp_user_id"
 PENDING_TOTP_ENROLLMENT_SECRET_SESSION_KEY = "pending_totp_enrollment_secret"
 
@@ -16,6 +17,15 @@ def visible_messages(request):
         for message in messages.get_messages(request)
         if not str(message).startswith("A sign-in code has been sent to ")
     ]
+
+
+def build_totp_qr(user, secret):
+    uri = pyotp.TOTP(secret).provisioning_uri(
+        name=user.email or user.username,
+        issuer_name=TOTP_ISSUER_NAME,
+    )
+    qr_data_uri = segno.make(uri, error="m").svg_data_uri(scale=6, border=0)
+    return uri, qr_data_uri
 
 
 def index(request):
@@ -82,15 +92,15 @@ def totp_verify(request):
             return redirect("index")
         error = "Invalid verification code."
 
-    return render(
-        request,
-        "totp.html",
-        {
-            "error": error,
-            "enrollment_required": bool(enrollment_secret),
-            "totp_secret": enrollment_secret,
-        },
-    )
+    context = {
+        "error": error,
+        "enrollment_required": bool(enrollment_secret),
+        "totp_secret": enrollment_secret,
+    }
+    if enrollment_secret:
+        context["totp_uri"], context["totp_qr"] = build_totp_qr(user, enrollment_secret)
+
+    return render(request, "totp.html", context)
 
 
 def cancel_totp(request):

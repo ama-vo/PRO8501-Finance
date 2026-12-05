@@ -1,0 +1,23 @@
+<div class="list-group">
+    {% for ticker in tickers %}
+    <button
+        type="button"
+        class="list-group-item list-group-item-action bg-black text-white border-secondary"
+        data-symbol="{{ ticker.symbol }}"
+        onclick="document.getElementById('ticker_code').value = this.dataset.symbol;
+                 document.getElementById('search-results').innerHTML = ''"
+    >
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold" style="color: #E3C77E;">{{ ticker.symbol }}</span>
+            <span class="flex-grow-1 text-truncate">{{ ticker.name }}</span>
+            <span class="badge rounded-pill border text-secondary">{{ ticker.exchange }}</span>
+            <span class="badge rounded-pill border text-secondary">{{ ticker.currency }}</span>
+        </div>
+        <div class="small text-secondary text-start">
+            {% if ticker.sector %}{{ ticker.sector }} · {{ ticker.country }}{% else %}{{ ticker.category }} · {{ ticker.family }}{% endif %}
+        </div>
+    </button>
+    {% empty %}
+    <div class="text-secondary small">No result. Check the spelling or try the ticker code.</div>
+    {% endfor %}
+</div>

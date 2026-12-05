@@ -1,6 +1,7 @@
 body {
     background-color: rgb(0, 0, 0);
     padding-top : 75px;
+    
 }
 
 .glass-card {
@@ -60,4 +61,16 @@ body {
 
 .account-menu-toggle:hover {
     text-decoration: none;
+}
+.collapse-arrow svg {
+    transition: transform 0.2s;
+}
+
+.collapse-arrow[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.table-black {
+  --bs-table-bg: #000000;
+  --bs-table-color: #ffffff;
 }

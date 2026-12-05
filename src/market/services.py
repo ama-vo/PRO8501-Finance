@@ -1,6 +1,7 @@
 import yfinance as yf
 
 PERIODS = {
+    "1d": "1m",
     "7d": "1m",
     "1mo": "1d",
     "6mo": "1d",
@@ -13,22 +14,27 @@ PERIODS = {
 
 INTRADAY = {"1m"}
 
-def get_history(symbol, period="1y"):
-    if period not in PERIODS:
-        raise ValueError(f"Période inconnue : {period}")
+def get_history(symbol, period="1y", start=None):
 
     symbol = symbol.upper().strip()
-    interval = PERIODS[period]
     ticker = yf.Ticker(symbol)
 
-    df = ticker.history(
-        period=period,
-        interval=interval
-    )
+    if start:
+        interval = "1d"
+        df = ticker.history(start=start, interval=interval)
+    else:
+        if period not in PERIODS:
+            raise ValueError(f"Période inconnue : {period}")
+        interval = PERIODS[period]
+        df = ticker.history(period=period, interval=interval)
+
     if df.empty:
         return None
 
     df = df.dropna(subset=["Close"])
+
+    if df.empty:
+        return None
 
     # Avec un point par heure, il faut afficher l'heure en plus de la date
     date_format = "%d/%m %H:%M" if interval in INTRADAY else "%Y-%m-%d"
