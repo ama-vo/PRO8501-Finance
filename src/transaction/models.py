@@ -50,4 +50,39 @@ class TransactionCategories(models.Model):
         "Name of the transaction category e.g. : 'dance', 'La Plagne trip 27', 'dividends " \
         "of GE', 'salary from Thales', etc.")
 
+
+class HistoryEvent(models.Model):
+    class EventType(models.TextChoices):
+        TRANSACTION = "transaction", "Transaction"
+        ASSET_CREATED = "asset_created", "Asset created"
+        ASSET_DELETED = "asset_deleted", "Asset deleted"
+
+    user = models.ForeignKey(
+        "authentification.FinanceUser",
+        on_delete=models.CASCADE,
+        related_name="history_events",
+    )
+    date = models.DateField()
+    from_name = models.CharField(max_length=150, blank=True)
+    to_name = models.CharField(max_length=150, blank=True)
+    name = models.CharField(max_length=100)
+    category = models.CharField(max_length=100, blank=True)
+    sub_category = models.CharField(max_length=100, blank=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    source_transaction = models.OneToOneField(
+        "Transaction",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="history_event",
+    )
+    event_type = models.CharField(
+        max_length=20,
+        choices=EventType.choices,
+        default=EventType.TRANSACTION,
+    )
+
+    class Meta:
+        ordering = ("-date", "-pk")
+
     

@@ -42,7 +42,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'authentification',
     'market',
-    'transaction',
+    'transaction.apps.TransactionConfig',
     'Asset',
 ]
 

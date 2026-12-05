@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
@@ -11,10 +12,11 @@ from Asset.models import Asset
 from .forms import (
     CreditTransactionForm,
     DebitTransactionForm,
+    HistoryFilterForm,
     TransactionCategoryForm,
     TransferTransactionForm,
 )
-from .models import Transaction, TransactionCategories
+from .models import HistoryEvent, Transaction, TransactionCategories
 
 
 def _save_account_transaction(user, form, account_field, is_debit):
@@ -36,15 +38,11 @@ def _save_account_transaction(user, form, account_field, is_debit):
 
         account.value = float(balance - amount if is_debit else balance + amount)
         account.save(update_fields=["value"])
-        category_type = form.cleaned_data["category_type"]
-        specific_name = form.cleaned_data["specific_name"]
         Transaction.objects.create(
             idDebit=account if is_debit else None,
             idCredit=None if is_debit else account,
             idCategories=form.cleaned_data["category"],
-            name=specific_name or category_type or (
-                "Debit transaction" if is_debit else "Credit transaction"
-            ),
+            name=form.cleaned_data["name"],
             date=timezone.localdate(),
             amount=amount,
         )
@@ -89,13 +87,11 @@ def _save_transfer_transaction(user, form):
         destination.value = float(destination_balance + amount)
         source.save(update_fields=["value"])
         destination.save(update_fields=["value"])
-        category_type = form.cleaned_data["category_type"]
-        specific_name = form.cleaned_data["specific_name"]
         Transaction.objects.create(
             idDebit=source,
             idCredit=destination,
             idCategories=form.cleaned_data["category"],
-            name=specific_name or category_type or "Transfer",
+            name=form.cleaned_data["name"],
             date=timezone.localdate(),
             amount=amount,
         )
@@ -274,6 +270,81 @@ def create(request):
     )
 
 
+def _history_row(event):
+    is_transfer = (
+        event.event_type == HistoryEvent.EventType.TRANSACTION
+        and event.from_name
+        and event.to_name
+    )
+    amount = (
+        abs(event.amount)
+        if is_transfer and event.amount is not None
+        else event.amount
+    )
+    if is_transfer:
+        amount_class = "text-warning"
+    elif amount is not None and amount < 0:
+        amount_class = "text-danger"
+    elif amount is not None and amount > 0:
+        amount_class = "text-success"
+    else:
+        amount_class = ""
+
+    return {
+        "event": event,
+        "display_name": (
+            ""
+            if event.event_type
+            in (
+                HistoryEvent.EventType.ASSET_CREATED,
+                HistoryEvent.EventType.ASSET_DELETED,
+            )
+            else event.name
+        ),
+        "amount_display": f"{amount:+.2f}" if amount is not None else "-",
+        "amount_class": amount_class,
+    }
+
+
 @login_required(login_url="login")
 def historic(request):
-    return render(request, "historic.html")
+    events = HistoryEvent.objects.filter(user=request.user)
+    filters = HistoryFilterForm(request.GET, events=events)
+    if filters.is_valid():
+        values = filters.cleaned_data
+        for field in (
+            "date",
+            "from_name",
+            "to_name",
+            "name",
+            "category",
+            "sub_category",
+        ):
+            if values[field] not in (None, ""):
+                events = events.filter(**{field: values[field]})
+
+        amount_filter = values["amount"]
+        if amount_filter is not None:
+            transfer_query = Q(
+                event_type=HistoryEvent.EventType.TRANSACTION,
+                from_name__gt="",
+                to_name__gt="",
+            )
+            if amount_filter > 0:
+                events = events.filter(
+                    Q(amount=amount_filter)
+                    | (transfer_query & Q(amount=-amount_filter))
+                )
+            else:
+                events = events.filter(amount=amount_filter).exclude(
+                    transfer_query
+                )
+    else:
+        events = events.none()
+
+    history_rows = [_history_row(event) for event in events]
+    return render(
+        request,
+        "historic.html",
+        {"filters": filters, "history_rows": history_rows},
+    )

@@ -31,8 +31,8 @@
                     </div>
                 {% elif field.name == "typePrecision" %}
                     <datalist id="category-specific-name-options">
-                        {% for specific_name in specific_names %}
-                            <option value="{{ specific_name }}"></option>
+                        {% for sub_category in specific_names %}
+                            <option value="{{ sub_category }}"></option>
                         {% endfor %}
                     </datalist>
                     <div class="form-text text-white-50">{{ field.help_text }}</div>
