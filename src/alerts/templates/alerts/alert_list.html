@@ -3,18 +3,12 @@
 
 {% block content %}
 <div class="py-4 text-white">
-
-    <div class="d-flex align-items-baseline justify-content-between mb-3">
-        <h1 class="h3 mb-0">Price alerts</h1>
-        <span class="text-secondary">{{ active_count }} of {{ max_alerts }} active</span>
-    </div>
-
+    <h1 class="h3 mb-3">Price alerts</h1>
     {% for message in messages %}
         <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">
             {{ message }}
         </div>
     {% endfor %}
-
     <form method="post" class="card bg-black text-white rounded-4 border-secondary p-3 mb-3" novalidate>
         {% csrf_token %}
         {% for error in form.non_field_errors %}
@@ -51,14 +45,14 @@
                         </span>
                     {% endif %}
                 </div>
-                {% if alert.status == 'active' %}
+                {% if alert.status=='active' %}
                     <span class="badge text-bg-success">Active</span>
                 {% else %}
                     <span class="badge text-bg-secondary">Paused</span>
                 {% endif %}
                 <form method="post" action="{% url 'alert_toggle' alert.pk %}">
                     {% csrf_token %}
-                    {% if alert.status == 'active' %}
+                    {% if alert.status=='active' %}
                         <button type="submit" class="btn btn-sm btn-outline-light" title="Pause" aria-label="Pause">
                             <i class="bi bi-pause-fill" aria-hidden="true"></i>
                         </button>
@@ -77,29 +71,10 @@
             </div>
         {% empty %}
             <div class="p-4 text-center text-secondary">
-                No alerts yet. Create one with the form above.
+                No alerts yet.
             </div>
         {% endfor %}
     </section>
-
-    {% if triggers %}
-        <h2 class="h5 mb-2">History</h2>
-        <section class="card bg-black text-white rounded-4 border-secondary">
-            {% for trigger in triggers %}
-                <div class="d-flex align-items-center gap-3 px-3 py-2 {% if not forloop.last %}border-bottom border-secondary-subtle{% endif %}">
-                    <div class="flex-grow-1">
-                        <span class="fw-semibold">{{ trigger.alert.symbol }}</span>
-                        <span class="text-secondary">{{ trigger.alert.get_direction_display|lower }} {{ trigger.alert.target_display }}</span>
-                    </div>
-                    <span>{{ trigger.price_display }}</span>
-                    <time class="text-secondary small" datetime="{{ trigger.triggered_at|date:'c' }}">{{ trigger.triggered_at|date:'j M Y, H:i' }} UTC</time>
-                    {% if trigger.email_sent_at %}
-                        <i class="bi bi-envelope-check text-secondary" title="Email sent" aria-label="Email sent"></i>
-                    {% endif %}
-                </div>
-            {% endfor %}
-        </section>
-    {% endif %}
 
 </div>
 {% endblock %}

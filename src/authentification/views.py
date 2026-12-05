@@ -58,7 +58,6 @@ def totp_verify(request):
     user_id = request.session.get(PENDING_TOTP_USER_SESSION_KEY)
     if user_id is None:
         return redirect("login")
-
     try:
         user = FinanceUser.objects.get(pk=user_id, is_active=True)
     except FinanceUser.DoesNotExist:
@@ -112,7 +111,6 @@ def cancel_totp(request):
 
 @require_POST
 def logout_user(request):
-    """Déconnecte l'utilisateur puis le redirige vers la page d'accueil."""
     logout(request)
     return redirect("index")
 
@@ -129,7 +127,6 @@ def signup(request):
         if FinanceUser.objects.filter(username=username).exists():
             messages.error(request, "User already exists.")
             return redirect("signup")
-
         if not email:
             messages.error(request, "An email address is required.")
             return redirect("signup")
