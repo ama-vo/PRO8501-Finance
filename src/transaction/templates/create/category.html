@@ -5,9 +5,7 @@
     aria-labelledby="category-tab"
     tabindex="0"
 >
-    <h2 class="h4">Create a category</h2>
-    <p>Organize your transactions into categories for better tracking.</p>
-
+    <h4 class="mb-4">Manage your categories</h4>
 
     
     <form method="post" class="mt-4">
@@ -31,8 +29,8 @@
                     </div>
                 {% elif field.name == "typePrecision" %}
                     <datalist id="category-specific-name-options">
-                        {% for specific_name in specific_names %}
-                            <option value="{{ specific_name }}"></option>
+                        {% for sub_category in specific_names %}
+                            <option value="{{ sub_category }}"></option>
                         {% endfor %}
                     </datalist>
                     <div class="form-text text-white-50">{{ field.help_text }}</div>

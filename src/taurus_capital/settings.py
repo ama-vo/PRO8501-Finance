@@ -21,7 +21,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'authentification',
     'market',
-    'transaction',
+    'transaction.apps.TransactionConfig',
     'Asset',
     'alerts',
     'widget_tweaks',
@@ -119,20 +119,6 @@ STATICFILES_DIRS = [
 ]
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-
-EMAIL_BACKEND = os.environ.get(
-    'EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend',
-)
-EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get(
-    'DEFAULT_FROM_EMAIL',
-    EMAIL_HOST_USER or 'noreply@localhost',
-)
 
 ACCOUNT_LOGIN_METHODS = {'username'}
 LOGIN_REDIRECT_URL = 'index'
