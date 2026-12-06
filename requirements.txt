@@ -7,7 +7,6 @@ yfinance
 django-allauth
 pyotp
 segno
-websockets
 channels==4.3.2
 daphne
 channels-redis==4.3.0
