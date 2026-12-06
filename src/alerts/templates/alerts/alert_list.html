@@ -45,14 +45,14 @@
                         </span>
                     {% endif %}
                 </div>
-                {% if alert.status=='active' %}
+                {% if alert.status == 'active' %}
                     <span class="badge text-bg-success">Active</span>
                 {% else %}
                     <span class="badge text-bg-secondary">Paused</span>
                 {% endif %}
                 <form method="post" action="{% url 'alert_toggle' alert.pk %}">
                     {% csrf_token %}
-                    {% if alert.status=='active' %}
+                    {% if alert.status == 'active' %}
                         <button type="submit" class="btn btn-sm btn-outline-light" title="Pause" aria-label="Pause">
                             <i class="bi bi-pause-fill" aria-hidden="true"></i>
                         </button>

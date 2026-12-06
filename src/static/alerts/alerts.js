@@ -35,11 +35,11 @@
         const toast = document.createElement('div');
         toast.className = "toast text-bg-dark border border-secondary";
         toast.innerHTML =
-            "<div class="toast-header text-bg-dark">" +
-            "<strong class="me-auto"></strong>" +
-            "<button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>" +
-            "</div>" +
-            "<div class="toast-body"></div>";
+            '<div class="toast-header text-bg-dark">' +
+            '<strong class="me-auto"></strong>' +
+            '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>' +
+            '</div>' +
+            '<div class="toast-body"></div>';
         toast.querySelector('strong').textContent = title;
         toast.querySelector('.toast-body').textContent = text;
         toast.addEventListener('hidden.bs.toast', () => toast.remove());
