@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     'transaction',
     'Asset',
     'alerts',
+    'widget_tweaks',
 ]
 
 MIDDLEWARE = [

@@ -3,7 +3,7 @@ from django.urls import include, path
 
 
 from authentification.views import index, login_user, signup, logout_user
-from Asset.views import deleteAsset, getAsset, homePageAsset, tickerSearch
+from Asset.views import deleteAsset, getAsset, homePageAsset, modifyAsset, tickerSearch
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -16,6 +16,7 @@ urlpatterns = [
     path('asset/', homePageAsset, name='asset'),
     path("ticker_search/", tickerSearch, name="ticker_search"),
     path('asset/delete/<int:asset_id>/', deleteAsset, name='asset_delete'),
+    path('asset/modify/<int:asset_id>/', modifyAsset, name='asset_modify'),
     path('asset/get/<int:asset_id>/', getAsset, name="get_asset"),
     path('alerts/', include('alerts.urls')),
     path('transaction/', include('transaction.urls')),

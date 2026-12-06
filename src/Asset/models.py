@@ -36,6 +36,9 @@ class Asset(models.Model):
     devise = models.CharField(choices=Devise, default=Devise.EUR)
     user = models.ForeignKey( FinanceUser, on_delete=models.CASCADE, related_name="actif")
 
+    def __str__(self):
+         return self.name
+
 
 class CurrentAccount(Asset):
 
@@ -45,16 +48,21 @@ class CurrentAccount(Asset):
         self.type = Asset.Asset_Type.CA
         super().save(*args, **kwargs)
 
+    def __str__(self):
+             return self.name
 class SavingAccount(Asset):
 
     is_regulate = models.BooleanField()
     ceilling = models.FloatField()
     gross_rate = models.FloatField() 
-    net_rate = models.FloatField()
+  
 
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.SA
             super().save(*args, **kwargs)
+
+    def __str__(self):
+             return self.name
 
 class TaxWrapper(Asset):
 
@@ -66,7 +74,6 @@ class TaxWrapper(Asset):
         PER = 'PER','Retirement Savings Plan'
 
     tax_wrapper_type = models.CharField(choices=TaxWrapper_Type)
-    subscription_date = models.DateField()
     cash_balance = models.FloatField()
 
     def securities_total(self):
@@ -75,6 +82,9 @@ class TaxWrapper(Asset):
     def save(self, *args, **kwargs):
         self.type = Asset.Asset_Type.TW
         super().save(*args, **kwargs)
+
+    def __str__(self):
+             return self.name
     
 class Security(Asset):
 
@@ -95,6 +105,9 @@ class Security(Asset):
             self.shares_count = round(float(self.value) / stock_price, 3)
 
             super().save(*args, **kwargs)
+
+    def __str__(self):
+             return self.name
             
 class PrivateEquity(Asset):
   
@@ -104,15 +117,21 @@ class PrivateEquity(Asset):
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.PE
             super().save(*args, **kwargs)
+
+    def __str__(self):
+             return self.name
 class Furniture(Asset): 
 
-    BuyingDate = models.DateField()
+
     address = models.CharField(max_length=255, null=True)
     sellingPrice = models.FloatField(null=True)
 
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.PP
             super().save(*args, **kwargs)
+
+    def __str__(self):
+             return self.name
 
 class RealEstate(Asset):
 
@@ -122,6 +141,9 @@ class RealEstate(Asset):
     def save(self, *args, **kwargs):
             self.type = Asset.Asset_Type.RE
             super().save(*args, **kwargs)
+
+    def __str__(self):
+             return self.name
 
 
 @receiver(pre_save, sender=TaxWrapper)

@@ -1,0 +1,123 @@
+{% load widget_tweaks %}
+{% if not assets %}
+
+<form
+    method="POST"
+    id="assetContentForm"
+    >
+{% elif asset %}
+<form
+    method="POST"
+    hx-post="{% url 'asset_modify' asset.id %}"
+    hx-target="#assetDescription"
+    hx-swap="outerHTML"
+    id="assetContentForm"
+    >
+
+{% else %}
+<form
+    method="POST"
+    hx-post="{% url "asset" %}"
+    hx-target="#assetDescription"
+    hx-swap="outerHTML"
+    id="assetContentForm"
+    >
+    {% endif %}
+    {% csrf_token %}
+    {% if messages %}
+    {% for message in messages %}
+    <div
+    class="alert alert-primary alert-dismissible fade show bg-danger text-light"
+    role="alert"
+    >
+        <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="alert"
+        aria-label="Close"
+        ></button>
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    <script>
+    var alertList = document.querySelectorAll(".alert");
+    alertList.forEach(function (alert) {
+    new bootstrap.Alert(alert);
+    });
+    </script>
+                                
+    <div class="mb-3">
+        <label for="name" class="form-label">Name :</label>
+        {% render_field common_fields.name class="form-control bg-black text-light" %}
+    
+    </div>
+
+    <div class="form-field mb-3">
+        <label for="datepicker" class="form-label">Asset Opening Date :</label>
+        {% render_field common_fields.Opendate class="form-control bg-black text-light" type="date" %}
+    </div>
+    <div class="row">
+        <div class="mb-3 col-6">
+            <label for="value" class="form-label">Value :</label>
+            {% render_field common_fields.value class="form-control bg-black text-light" %}
+        </div>
+
+
+        <div class="mb-3 col-6">
+
+            <label for="devise" class="form-label">Currency :</label>
+            {% render_field common_fields.devise class="form-control bg-black text-light" %}
+
+        </div>
+    </div>
+
+
+    <div class="mb-3">
+        <label for="asset_type" class="form-label ">Asset Type:</label>
+        {% if asset %}
+        <p class="form-control bg-black text-secondary">{{ asset.type }}</p>
+        {% else %}
+        <select
+                    class="form-select bg-black text-light"
+                    name="asset_type"
+                    hx-swap="innerHTML"
+                    hx-get="{% url 'asset' %}"
+                    hx-target="#asset_attributs"
+                    onchange="document.getElementById('value').disabled = (this.value === 'Tw');"
+                    >
+                <option value="init">Select one</option>
+                {% for asset_type in asset_types %}
+                    <option value="{{ asset_type.label }}">{{ asset_type.value }}</option>
+                {% endfor %}
+                </select>
+        {% endif %}
+        
+    </div>
+    <div class="modal-header mb-3">
+        <h5 class="modal-title" id="modalTitleId">
+            Asset attributs :
+        </h5>
+    </div>
+    <div id="asset_attributs" name="asset_attributs">
+        {% if attributs_template %}
+                {% include attributs_template %}
+            {% endif %}
+    </div>
+
+    <div class="modal-footer">
+        <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+        >
+            Cancel
+        </button>
+        <button
+            type="submit"
+            class="btn btn-light"
+            data-bs-dismiss="modal"
+            >Save</button>
+    </div>
+
+</form>
