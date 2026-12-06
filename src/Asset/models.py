@@ -1,4 +1,9 @@
+from datetime import date, datetime, time
+from decimal import Decimal
+
 from django.db import models
+from django.db.models import F
+from django.utils import timezone
 from authentification.models import FinanceUser
 import yfinance as yf
 from django.db.models import Sum
@@ -38,6 +43,60 @@ class Asset(models.Model):
     user = models.ForeignKey( FinanceUser, on_delete=models.CASCADE, related_name="actif")
 
 
+class AssetSnapshot(models.Model):
+    asset = models.ForeignKey(
+        Asset,
+        on_delete=models.CASCADE,
+        related_name="snapshots",
+    )
+    date = models.DateTimeField(default=timezone.now)
+    value = models.DecimalField(max_digits=18, decimal_places=2)
+
+    class Meta:
+        ordering = ("date", "pk")
+
+
+def record_asset_snapshot(asset, captured_at=None):
+    value = Decimal(str(asset.value)).quantize(Decimal("0.01"))
+    return AssetSnapshot.objects.create(
+        asset_id=asset.pk,
+        date=captured_at or timezone.now(),
+        value=value,
+    )
+
+
+def record_asset_value_change(asset, delta, effective_at):
+    delta = Decimal(str(delta)).quantize(Decimal("0.01"))
+    previous_snapshot = (
+        AssetSnapshot.objects.filter(asset_id=asset.pk, date__lte=effective_at)
+        .order_by("-date", "-pk")
+        .first()
+    )
+    if previous_snapshot is not None:
+        effective_value = previous_snapshot.value + delta
+    else:
+        next_snapshot = (
+            AssetSnapshot.objects.filter(asset_id=asset.pk, date__gt=effective_at)
+            .order_by("date", "pk")
+            .first()
+        )
+        effective_value = (
+            next_snapshot.value + delta
+            if next_snapshot is not None
+            else Decimal(str(asset.value))
+        )
+
+    AssetSnapshot.objects.filter(
+        asset_id=asset.pk,
+        date__gt=effective_at,
+    ).update(value=F("value") + delta)
+    return AssetSnapshot.objects.create(
+        asset_id=asset.pk,
+        date=effective_at,
+        value=effective_value.quantize(Decimal("0.01")),
+    )
+
+
 class CurrentAccount(Asset):
 
     interest_rate = models.FloatField(blank=True, null=True)
@@ -72,6 +131,10 @@ class TaxWrapper(Asset):
 
     def securities_total(self):
         return Security.objects.filter(taxwrapper_link=self).aggregate(total=Sum("value"))["total"] or 0
+
+    @property
+    def active_securities(self):
+        return self.security.filter(Closedate__isnull=True)
 
     def save(self, *args, **kwargs):
         self.type = Asset.Asset_Type.TW
@@ -152,3 +215,49 @@ def tax_wrapper_on_delete_security(sender,instance,**kwargs):
      tax_wrapper = TaxWrapper.objects.filter(pk=instance.taxwrapper_link).first()
      if tax_wrapper:
           tax_wrapper.save()
+
+
+@receiver(pre_save)
+def capture_previous_asset_value(sender, instance, **kwargs):
+    if not isinstance(instance, Asset):
+        return
+    if sender is Asset and instance.__class__ is not Asset:
+        return
+
+    instance._previous_snapshot_value = (
+        Asset.objects.filter(pk=instance.pk)
+        .values_list("value", flat=True)
+        .first()
+        if instance.pk
+        else None
+    )
+
+
+@receiver(post_save)
+def snapshot_asset_value_change(sender, instance, created, **kwargs):
+    if not isinstance(instance, Asset):
+        return
+    if sender is Asset and instance.__class__ is not Asset:
+        return
+    if getattr(instance, "_skip_asset_snapshot", False):
+        return
+
+    previous_value = getattr(instance, "_previous_snapshot_value", None)
+    if (
+        not created
+        and previous_value is not None
+        and Decimal(str(previous_value)) == Decimal(str(instance.value))
+    ):
+        return
+
+    captured_at = None
+    if created:
+        opening_date = instance.Opendate
+        if isinstance(opening_date, str):
+            opening_date = date.fromisoformat(opening_date)
+        opening_time = datetime.combine(opening_date, time.min)
+        captured_at = timezone.make_aware(
+            opening_time,
+            timezone.get_current_timezone(),
+        )
+    record_asset_snapshot(instance, captured_at=captured_at)

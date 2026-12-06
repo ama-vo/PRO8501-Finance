@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     'transaction.apps.TransactionConfig',
     'Asset',
     'alerts',
+    'dashboard.apps.DashboardConfig',
 ]
 
 MIDDLEWARE = [

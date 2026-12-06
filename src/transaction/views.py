@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 
 from django.contrib import messages
@@ -7,7 +8,7 @@ from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from Asset.models import Asset
+from Asset.models import Asset, record_asset_value_change
 
 from .forms import (
     CreditTransactionForm,
@@ -39,15 +40,33 @@ def _transaction_category(user, form):
     )
 
 
+def _transaction_snapshot_time(transaction_date):
+    local_time = timezone.localtime().time()
+    transaction_datetime = datetime.combine(transaction_date, local_time)
+    return timezone.make_aware(
+        transaction_datetime,
+        timezone.get_current_timezone(),
+    )
+
+
 def _save_account_transaction(user, form, account_field, is_debit):
     amount = form.cleaned_data["amount"]
     account = form.cleaned_data[account_field]
+    transaction_date = form.cleaned_data["date"]
+    snapshot_time = _transaction_snapshot_time(transaction_date)
 
     with transaction.atomic():
-        account = Asset.objects.select_for_update().get(
+        account = Asset.objects.select_for_update().filter(
             pk=account.pk,
             user=user,
-        )
+            Closedate__isnull=True,
+        ).first()
+        if account is None:
+            form.add_error(
+                account_field,
+                "The account is no longer available.",
+            )
+            return False
         balance = Decimal(str(account.value))
         if is_debit and amount > balance:
             form.add_error(
@@ -57,13 +76,19 @@ def _save_account_transaction(user, form, account_field, is_debit):
             return False
 
         account.value = float(balance - amount if is_debit else balance + amount)
+        account._skip_asset_snapshot = True
         account.save(update_fields=["value"])
+        record_asset_value_change(
+            account,
+            -amount if is_debit else amount,
+            snapshot_time,
+        )
         Transaction.objects.create(
             idDebit=account if is_debit else None,
             idCredit=None if is_debit else account,
             idCategories=_transaction_category(user, form),
             name=form.cleaned_data["name"],
-            date=timezone.localdate(),
+            date=transaction_date,
             amount=amount,
         )
 
@@ -74,12 +99,18 @@ def _save_transfer_transaction(user, form):
     amount = form.cleaned_data["amount"]
     source = form.cleaned_data["source_asset"]
     destination = form.cleaned_data["destination_asset"]
+    transaction_date = form.cleaned_data["date"]
+    snapshot_time = _transaction_snapshot_time(transaction_date)
 
     with transaction.atomic():
         locked_accounts = {
             account.pk: account
             for account in Asset.objects.select_for_update()
-            .filter(user=user, pk__in=(source.pk, destination.pk))
+            .filter(
+                user=user,
+                pk__in=(source.pk, destination.pk),
+                Closedate__isnull=True,
+            )
             .order_by("pk")
         }
         source = locked_accounts.get(source.pk)
@@ -105,14 +136,18 @@ def _save_transfer_transaction(user, form):
         destination_balance = Decimal(str(destination.value))
         source.value = float(source_balance - amount)
         destination.value = float(destination_balance + amount)
+        source._skip_asset_snapshot = True
+        destination._skip_asset_snapshot = True
         source.save(update_fields=["value"])
         destination.save(update_fields=["value"])
+        record_asset_value_change(source, -amount, snapshot_time)
+        record_asset_value_change(destination, amount, snapshot_time)
         Transaction.objects.create(
             idDebit=source,
             idCredit=destination,
             idCategories=_transaction_category(user, form),
             name=form.cleaned_data["name"],
-            date=timezone.localdate(),
+            date=transaction_date,
             amount=amount,
         )
 

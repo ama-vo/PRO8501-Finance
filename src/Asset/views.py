@@ -1,11 +1,20 @@
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.views.decorators.http import require_POST
+from django.utils import timezone
 from market.services import get_history
 import financedatabase as fd
 
 from Asset.forms import CryptocurrencyForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
-from .models import Asset, CurrentAccount, Security
+from .models import (
+    Asset,
+    CurrentAccount,
+    Security,
+    TaxWrapper,
+    record_asset_snapshot,
+)
 from .functions import get_ticker, search_tickers
 
 
@@ -36,7 +45,7 @@ templates_map = {
 
 def build_asset_context(request):
 
-    assets = request.user.actif.all()
+    assets = request.user.actif.filter(Closedate__isnull=True)
 
     total_asset_value = 0
     for asset_item in assets:
@@ -73,7 +82,16 @@ def homePageAsset(request):
         else:
             template_name = templates_map.get(asset_type) 
             if template_name:
-                return render(request, template_name, {"wrappers"  : request.user.actif.filter(type='Tax Wrappers'),})
+                return render(
+                    request,
+                    template_name,
+                    {
+                        "wrappers": request.user.actif.filter(
+                            type=Asset.Asset_Type.TW,
+                            Closedate__isnull=True,
+                        ),
+                    },
+                )
 
         
     if request.method == "POST":
@@ -94,7 +112,7 @@ def homePageAsset(request):
                 
                 if request.headers.get("HX-Request"):
 
-                    assets = request.user.actif.all()            
+                    assets = request.user.actif.filter(Closedate__isnull=True)
                     return render(request, "assetDescription.html", {"assets": assets})
             else:
                  print(form_info.errors)
@@ -123,19 +141,60 @@ def tickerSearch(request):
 
 
 @login_required
-def deleteAsset(request, asset_id):
+@require_POST
+def closeAsset(request, asset_id):
+    with transaction.atomic():
+        closed_at = timezone.now()
+        closed_date = timezone.localdate()
+        asset = get_object_or_404(
+            Asset.objects.select_for_update(),
+            id=asset_id,
+            user=request.user,
+            Closedate__isnull=True,
+        )
+        closed_assets = [asset.pk]
+        wrapper_id = None
 
-    if request.method == "POST":
-        asset = get_object_or_404(Asset, id=asset_id, user=request.user)
-        asset.delete()
+        if asset.type == Asset.Asset_Type.TW:
+            closed_assets.extend(
+                Security.objects.filter(
+                    taxwrapper_link_id=asset.pk,
+                    Closedate__isnull=True,
+                ).values_list("pk", flat=True)
+            )
+            TaxWrapper.objects.filter(pk=asset.pk).update(cash_balance=0)
+        elif asset.type == Asset.Asset_Type.SC:
+            wrapper_id = Security.objects.filter(pk=asset.pk).values_list(
+                "taxwrapper_link_id",
+                flat=True,
+            ).first()
 
-    assets = request.user.actif.all()
+        Asset.objects.filter(
+            pk__in=closed_assets,
+            user=request.user,
+            Closedate__isnull=True,
+        ).update(Closedate=closed_date, value=0)
+
+        for closed_asset in Asset.objects.filter(pk__in=closed_assets):
+            record_asset_snapshot(closed_asset, captured_at=closed_at)
+
+        if asset.type == Asset.Asset_Type.TW:
+            TaxWrapper.objects.get(pk=asset.pk).save(update_fields=["value"])
+        elif wrapper_id is not None:
+            TaxWrapper.objects.get(pk=wrapper_id).save(update_fields=["value"])
+
+    assets = request.user.actif.filter(Closedate__isnull=True)
     return render(request, "assetDescription.html", {"assets": assets})
 
 @login_required
 def getAsset(request,asset_id):
 
-    security = get_object_or_404(Security, id=asset_id, user=request.user)
+    security = get_object_or_404(
+        Security,
+        id=asset_id,
+        user=request.user,
+        Closedate__isnull=True,
+    )
     history = get_history(security.ticker_code, start=security.Opendate)
 
     if history:

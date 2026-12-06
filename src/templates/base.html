@@ -76,6 +76,14 @@
                             {% if user.is_authenticated %}
                                 <li class="nav-item">
                                     <a
+                                        class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %} py-1"
+                                        href="{% url 'dashboard' %}"
+                                    >
+                                        Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a
                                         class="nav-link {% if request.resolver_match.url_name == 'create' %}active{% endif %} py-1"
                                         href="{% url 'create' %}"
                                     >

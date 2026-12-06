@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="mt-5 text-white">
+    <h1>Dashboard</h1>
+    <p class="text-secondary">Asset values are kept separate by currency; no conversion is applied.</p>
+
+    <div class="card bg-black text-white rounded-4 border-secondary p-3 mb-3">
+        <h2 class="h5">Wealth over time</h2>
+        {% if has_history %}
+            {{ history_chart_data|json_script:"history-chart-data" }}
+            <div style="height: 320px;">
+                <canvas id="wealth-history-chart" aria-label="Wealth over time" role="img"></canvas>
+            </div>
+        {% else %}
+            <p class="text-secondary mb-0">No historical snapshots yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="row g-3">
+        {% if has_allocations %}
+            {% for chart in allocation_chart_data %}
+                <div class="col-12 col-lg-6">
+                    <div class="card bg-black text-white rounded-4 border-secondary p-3 h-100">
+                        <h2 class="h5">Current allocation {{ chart.currency }}</h2>
+                        <div style="height: 300px;">
+                            <canvas
+                                id="{{ chart.id }}"
+                                aria-label="Current asset allocation in {{ chart.currency }}"
+                                role="img"
+                            ></canvas>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            {{ allocation_chart_data|json_script:"allocation-chart-data" }}
+        {% else %}
+            <div class="col-12">
+                <div class="card bg-black text-white rounded-4 border-secondary p-3">
+                    <h2 class="h5">Current asset allocation</h2>
+                    <p class="text-secondary mb-0">No active assets to display.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"
+    integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM"
+    crossorigin="anonymous"
+></script>
+<script src="{% static 'dashboard/dashboard.js' %}" defer></script>
+{% endblock %}

@@ -4,6 +4,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
 
 from Asset.models import Asset
 
@@ -19,6 +20,13 @@ class AssetChoiceField(forms.ModelChoiceField):
 
 
 class TransactionEntryForm(forms.Form):
+    date = forms.DateField(
+        label="Date",
+        initial=timezone.localdate,
+        widget=forms.DateInput(
+            attrs={"type": "date", "class": "form-control"}
+        ),
+    )
     name = forms.CharField(
         label="Name",
         max_length=100,
@@ -95,6 +103,24 @@ class TransactionEntryForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+        transaction_date = cleaned_data.get("date")
+        for field_name in (
+            "debit_asset",
+            "credit_asset",
+            "source_asset",
+            "destination_asset",
+        ):
+            asset = cleaned_data.get(field_name)
+            if (
+                transaction_date
+                and asset
+                and transaction_date < asset.Opendate
+            ):
+                self.add_error(
+                    "date",
+                    f"The date cannot be before {asset.name}'s opening date.",
+                )
+
         category_type = cleaned_data.get("category_type")
         sub_category = cleaned_data.get("sub_category")
         if not category_type:
@@ -133,10 +159,18 @@ class DebitTransactionForm(TransactionEntryForm):
     def __init__(self, *args, user, prefix="debit", **kwargs):
         super().__init__(*args, user=user, prefix=prefix, **kwargs)
         self.fields["debit_asset"].queryset = Asset.objects.filter(
-            user=user
+            user=user,
+            Closedate__isnull=True,
         ).order_by("type", "pk")
         self.order_fields(
-            ["debit_asset", "name", "amount", "category_type", "sub_category"]
+            [
+                "debit_asset",
+                "date",
+                "name",
+                "amount",
+                "category_type",
+                "sub_category",
+            ]
         )
 
     def clean_amount(self):
@@ -157,10 +191,18 @@ class CreditTransactionForm(TransactionEntryForm):
     def __init__(self, *args, user, prefix="credit", **kwargs):
         super().__init__(*args, user=user, prefix=prefix, **kwargs)
         self.fields["credit_asset"].queryset = Asset.objects.filter(
-            user=user
+            user=user,
+            Closedate__isnull=True,
         ).order_by("type", "pk")
         self.order_fields(
-            ["credit_asset", "name", "amount", "category_type", "sub_category"]
+            [
+                "credit_asset",
+                "date",
+                "name",
+                "amount",
+                "category_type",
+                "sub_category",
+            ]
         )
 
 
@@ -178,13 +220,17 @@ class TransferTransactionForm(TransactionEntryForm):
 
     def __init__(self, *args, user, prefix="transfer", **kwargs):
         super().__init__(*args, user=user, prefix=prefix, **kwargs)
-        assets = Asset.objects.filter(user=user).order_by("type", "pk")
+        assets = Asset.objects.filter(
+            user=user,
+            Closedate__isnull=True,
+        ).order_by("type", "pk")
         self.fields["source_asset"].queryset = assets
         self.fields["destination_asset"].queryset = assets
         self.order_fields(
             [
                 "source_asset",
                 "destination_asset",
+                "date",
                 "name",
                 "amount",
                 "category_type",

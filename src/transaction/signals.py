@@ -59,7 +59,7 @@ def record_asset_creation(sender, instance, created, **kwargs):
 
     HistoryEvent.objects.create(
         user=instance.user,
-        date=timezone.localdate(),
+        date=instance.Opendate,
         to_name=_asset_label(instance),
         name="Account creation",
         amount=Decimal(str(instance.value)),
