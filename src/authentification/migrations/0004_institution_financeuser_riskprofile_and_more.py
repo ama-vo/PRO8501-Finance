@@ -5,6 +5,11 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
+    replaces = [
+        ("authentification", "0004_institution"),
+        ("authentification", "0005_financeuser_riskprofile_and_more"),
+    ]
+
     dependencies = [
         ('authentification', '0003_financeuser_totp_secret'),
     ]

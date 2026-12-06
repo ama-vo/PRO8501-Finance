@@ -13,6 +13,7 @@ urlpatterns = [
     path('logout/', logout_user, name='logout'),
     path('totp/', include('authentification.urls')),
     path('market/', include('market.urls')),
+    path('transaction/', include('transaction.urls')),
     path('asset/', homePageAsset, name='asset'),
     path("ticker_search/", tickerSearch, name="ticker_search"),
     path('asset/delete/<int:asset_id>/', deleteAsset, name='asset_delete'),

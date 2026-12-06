@@ -3,6 +3,7 @@
 Taurus Capital est un outil de **gestion de patrimoine**.
 Il permettra de : 
 - Centraliser les données liées à son patrimoine sur l'ensemble de ses placements et comptes.
+- Consulter les transactions et les créations ou suppressions d'actifs dans un historique filtrable.
 - Analyser et effectuer un suivi de son patrimoine.
 - Donner des conseils en gestion de patrimoine.
 - Accéder aux différents marchés boursiers ainsi que de leurs actifs.
