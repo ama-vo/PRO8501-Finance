@@ -1,30 +1,16 @@
+{% load widget_tweaks %}
+{% url 'ticker_search' as  ticker_search %}
 
 <div class="mb-3">
     <label for="security_type" class="form-label">Security Type :</label>
-    <select class="form-select bg-black text-light" name="security_type" id="security_type">
-        <option value="SS">Single Stock</option>
-        <option value="ETF">Exchange Traded Fund</option>
-        <option value="BO">Bond</option>
-    </select>
+    {% render_field template_name.security_type class="form-select bg-black text-light" name="security_type" id="security_type" %}
 </div>
 
 
-<div class="mb-3">
+<div class="mb-3" onkeydown="return event.key !== 'Enter'">
     <label for="ticker_code" class="form-label">Ticker Code :</label>
-    <input
-        type="search"
-        class="form-control bg-black text-white"
-        name="ticker_code"
-        id="ticker_code"
-        autocomplete="off"
-        placeholder="Search a Ticker by its code or the name of the company..."
-        hx-get="{% url 'ticker_search' %}"
-        hx-trigger="input changed delay:300ms, search, change from:#security_type"
-        hx-include="#security_type"
-        hx-target="#search-results"
-        hx-swap="innerHTML"
-        onkeydown="return event.key !== 'Enter'"
-    />
+    {% render_field template_name.ticker_code class="form-control bg-black text-white" id="ticker_code" autocomplete="off" placeholder="Search a Ticker by its code or the name of the company..." hx-get=ticker_search hx-trigger="input changed delay:300ms, search, change from:#security_type" hx-include="#security_type" hx-target="#search-results" hx-swap="innerHTML" %}
+
     <div id="search-results" class="mt-2"></div>
 </div>
 
@@ -33,10 +19,5 @@
 
 <div class="mb-3">
     <label for="taxwrapper_link" class="form-label">Tax wrapper Link :</label>
-    <select class="form-select bg-black text-light" name="taxwrapper_link" id="taxwrapper_link">
-        <option value="" selected>Select Tax Wrapper</option>
-        {% for wrapper in wrappers %}
-            <option value="{{ wrapper.id }}">{{ wrapper.name }}</option>
-        {% endfor %}
-    </select>
+    {% render_field template_name.taxwrapper_link class="form-select bg-black text-light" %}
 </div>

@@ -7,4 +7,4 @@ __pycache__/
 .Rhistory
 .idea/
 .pyc
-.sqlite3
+db.sqlite3

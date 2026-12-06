@@ -1,12 +1,6 @@
+{% load widget_tweaks %}
 <div class="mb-3">
     <label for="" class="form-label">Interest Rate :</label>
-    <input
-        type="text"
-        class="form-control bg-black text-light"
-        name="interest_rate"
-        id="interest_rate"
-        aria-describedby="helpId"
-        placeholder=""
-    />
+    {% render_field template_name.interest_rate class="form-control bg-black text-light" %}
     
 </div>

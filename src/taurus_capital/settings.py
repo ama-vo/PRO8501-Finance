@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     'Asset',
     'alerts',
     'dashboard.apps.DashboardConfig',
+    'widget_tweaks',
 ]
 
 MIDDLEWARE = [

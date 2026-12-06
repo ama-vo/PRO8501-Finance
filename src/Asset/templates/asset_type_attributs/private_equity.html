@@ -1,20 +1,10 @@
+{% load widget_tweaks %}
 <div class="mb-3">
     <label for="codeLEI" class="form-label">Code LEI :</label>
-    <input
-        type="text"
-        class="form-control bg-black text-light"
-        name="codeLEI"
-        id="codeLEI"
-    />
+    {% render_field template_name.codeLEI class="form-control bg-black text-light" %}
 </div>
 
 <div class="mb-3">
     <label for="numberFundUnit" class="form-label">Number Fund Unit :</label>
-    <input
-        type="number"
-        step="any"
-        class="form-control bg-black text-light"
-        name="numberFundUnit"
-        id="numberFundUnit"
-    />
+    {% render_field template_name.numberFundUnit class="form-control bg-black text-light" %}
 </div>

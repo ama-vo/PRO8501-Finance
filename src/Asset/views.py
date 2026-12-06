@@ -7,14 +7,8 @@ from django.utils import timezone
 from market.services import get_history
 import financedatabase as fd
 
-from Asset.forms import CryptocurrencyForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
-from .models import (
-    Asset,
-    CurrentAccount,
-    Security,
-    TaxWrapper,
-    record_asset_snapshot,
-)
+from Asset.forms import  CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
+from .models import Asset, CurrentAccount, Security, TaxWrapper, record_asset_snapshot
 from .functions import get_ticker, search_tickers
 
 
@@ -24,7 +18,6 @@ ASSET_FORMS = {
     'Tw': TaxWrapperForm,
     'Sc': SecurityForm,
     'Pe': PrivateEquityForm,
-    'Cry': CryptocurrencyForm,
     'Pp': FurnitureForm,
     'Re': RealEstateForm,
 }
@@ -66,6 +59,7 @@ def build_asset_context(request):
         "currency": Asset.Devise.choices,
         "total_asset_value": total_asset_value,
         "asset_percentages": asset_percentage,
+        "common_fields": AssetForm()
     }
 
 
@@ -73,25 +67,15 @@ def build_asset_context(request):
 def homePageAsset(request):
 
 
-    if request.headers.get("HX-Request"):
+    if request.headers.get("HX-Request") and request.method == "GET":
         asset_type = request.GET.get("asset_type")
-        print(asset_type)
         if asset_type == "init":
             return HttpResponse("")
 
         else:
             template_name = templates_map.get(asset_type) 
             if template_name:
-                return render(
-                    request,
-                    template_name,
-                    {
-                        "wrappers": request.user.actif.filter(
-                            type=Asset.Asset_Type.TW,
-                            Closedate__isnull=True,
-                        ),
-                    },
-                )
+                return render(request, template_name, {"wrappers"  : request.user.actif.filter(type='Tax Wrappers',Closedate__isnull=True),})
 
         
     if request.method == "POST":
@@ -101,8 +85,8 @@ def homePageAsset(request):
         form_class = ASSET_FORMS.get(asset_type)
         
         if form_class:
-            
-            form_info = form_class(request.POST)
+
+            form_info = form_class(request.POST, user=request.user)
             
             if form_info.is_valid():
 
@@ -130,7 +114,7 @@ def tickerSearch(request):
     print(security_type)
     search = request.GET.get("ticker_code", "").strip()
 
-    if security_type != "ETF" and security_type != "SS":
+    if security_type != "ETF" and security_type != "SS" and security_type != "CRY":
         return HttpResponse('<div class="text-secondary small">No catalogue for bonds. Enter the ticker by hand.</div>')
 
     if len(search) < 2:
@@ -185,6 +169,42 @@ def closeAsset(request, asset_id):
 
     assets = request.user.actif.filter(Closedate__isnull=True)
     return render(request, "assetDescription.html", {"assets": assets})
+
+@login_required
+def modifyAsset(request, asset_id):
+    
+    
+    asset = get_object_or_404(Asset, id=asset_id, user=request.user)
+    
+    form_class = ASSET_FORMS.get(asset.get_type_display())
+    assets = request.user.actif.all()
+    asset_type_model = get_object_or_404(form_class._meta.model, id=asset_id, user=request.user)
+    
+    
+    
+
+    if request.method == "POST":
+
+        form = form_class(request.POST, instance=asset_type_model, user=request.user)
+        
+        if form.is_valid():
+            form.save()
+        else:
+            print(form.errors)
+
+        assets = request.user.actif.all()
+        return render(request, "assetDescription.html", {"assets": assets})
+
+    
+    form = form_class(instance=asset_type_model, user=request.user)
+    context = {
+        "common_fields": form,
+        "template_name": form,
+        "assets" : assets,
+        "asset" : asset,
+        "attributs_template": templates_map.get(asset.get_type_display()),
+    }
+    return render(request, "modalFormContent.html", context)
 
 @login_required
 def getAsset(request,asset_id):

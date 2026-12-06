@@ -12,3 +12,4 @@ daphne
 channels-redis==4.3.0
 redis>=5,<6
 financedatabase
+django-widget-tweaks
