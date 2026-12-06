@@ -61,20 +61,6 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link {% if request.resolver_match.url_name == 'create' %}active{% endif %} py-1"
-                                        href="{% url 'create' %}"
-                                    >
-                                        Transaction
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link {% if request.resolver_match.url_name == 'historic' %}active{% endif %} py-1"
-                                        href="{% url 'historic' %}"
-                                    >
-                                        Historic
-                                    </a>
-                                </li>
-                                <li class="nav-item">
                                     <a
                                         class="nav-link {% if request.resolver_match.url_name == 'alerts' %}active{% endif %} py-1"
                                         href="{% url 'alerts' %}"
@@ -88,6 +74,22 @@
                         <ul class="navbar-nav my-0 gap-3 align-items-sm-center">
 
                             {% if user.is_authenticated %}
+                                <li class="nav-item">
+                                    <a
+                                        class="nav-link {% if request.resolver_match.url_name == 'create' %}active{% endif %} py-1"
+                                        href="{% url 'create' %}"
+                                    >
+                                        Transaction
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a
+                                        class="nav-link {% if request.resolver_match.url_name == 'historic' %}active{% endif %} py-1"
+                                        href="{% url 'historic' %}"
+                                    >
+                                        Historic
+                                    </a>
+                                </li>
 
                                 <li class="nav-item dropdown">
 
