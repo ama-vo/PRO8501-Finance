@@ -19,6 +19,26 @@ from .forms import (
 from .models import HistoryEvent, Transaction, TransactionCategories
 
 
+def _transaction_category(user, form):
+    category = form.cleaned_data["category"]
+    category_type = form.cleaned_data["category_type"]
+    if category is not None or not category_type:
+        return category
+
+    category = TransactionCategories.objects.filter(
+        idutilisateur=user,
+        type=category_type,
+    ).filter(Q(typePrecision__isnull=True) | Q(typePrecision="")).first()
+    if category is not None:
+        return category
+
+    return TransactionCategories.objects.create(
+        idutilisateur=user,
+        type=category_type,
+        typePrecision="",
+    )
+
+
 def _save_account_transaction(user, form, account_field, is_debit):
     amount = form.cleaned_data["amount"]
     account = form.cleaned_data[account_field]
@@ -41,7 +61,7 @@ def _save_account_transaction(user, form, account_field, is_debit):
         Transaction.objects.create(
             idDebit=account if is_debit else None,
             idCredit=None if is_debit else account,
-            idCategories=form.cleaned_data["category"],
+            idCategories=_transaction_category(user, form),
             name=form.cleaned_data["name"],
             date=timezone.localdate(),
             amount=amount,
@@ -90,7 +110,7 @@ def _save_transfer_transaction(user, form):
         Transaction.objects.create(
             idDebit=source,
             idCredit=destination,
-            idCategories=form.cleaned_data["category"],
+            idCategories=_transaction_category(user, form),
             name=form.cleaned_data["name"],
             date=timezone.localdate(),
             amount=amount,
@@ -281,8 +301,10 @@ def _history_row(event):
         if is_transfer and event.amount is not None
         else event.amount
     )
-    if is_transfer:
-        amount_class = "text-warning"
+    if event.event_type == HistoryEvent.EventType.ASSET_CREATED:
+        amount_class = "text-white-50"
+    elif is_transfer:
+        amount_class = "text-white"
     elif amount is not None and amount < 0:
         amount_class = "text-danger"
     elif amount is not None and amount > 0:
@@ -311,11 +333,20 @@ def historic(request):
     filters = HistoryFilterForm(request.GET, events=events)
     if filters.is_valid():
         values = filters.cleaned_data
+        if values["name"]:
+            name_filter = Q(name__icontains=values["name"])
+            fallback_name = "Account creation"
+            if values["name"].casefold() in fallback_name.casefold():
+                name_filter |= Q(
+                    event_type=HistoryEvent.EventType.ASSET_CREATED,
+                    name="",
+                )
+            events = events.filter(name_filter)
+
         for field in (
             "date",
             "from_name",
             "to_name",
-            "name",
             "category",
             "sub_category",
         ):

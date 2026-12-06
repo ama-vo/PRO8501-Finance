@@ -113,11 +113,6 @@ class TransactionEntryForm(forms.Form):
             category = matching_categories.filter(
                 Q(typePrecision__isnull=True) | Q(typePrecision="")
             ).first()
-            if category is None:
-                self.add_error(
-                    "sub_category",
-                    "Select a sub-category for this category type.",
-                )
 
         if category is None and sub_category:
             self.add_error(
@@ -305,11 +300,15 @@ class HistoryFilterForm(forms.Form):
         choices=(),
         widget=forms.Select(attrs={"class": "form-select"}),
     )
-    name = forms.ChoiceField(
+    name = forms.CharField(
         required=False,
         label="Name",
-        choices=(),
-        widget=forms.Select(attrs={"class": "form-select"}),
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Search name",
+            }
+        ),
     )
     category = forms.ChoiceField(
         required=False,
@@ -338,7 +337,6 @@ class HistoryFilterForm(forms.Form):
         for field in (
             "from_name",
             "to_name",
-            "name",
             "category",
             "sub_category",
         ):
