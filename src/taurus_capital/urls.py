@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
-
-
+from taurus_capital.views import custom_404, custom_500
 from authentification.views import index, login_user, signup, logout_user
 from Asset.views import deleteAsset, getAsset, homePageAsset, tickerSearch
 
@@ -20,3 +19,6 @@ urlpatterns = [
     path('asset/get/<int:asset_id>/', getAsset, name="get_asset"),
     path('alerts/', include('alerts.urls')),
 ]
+
+handler404 = custom_404
+handler500 = custom_500

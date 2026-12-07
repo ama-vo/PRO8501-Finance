@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Server Error - Taurus Capital{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'errors.css' %}">
+{% endblock %}
+
+{% block main_class %}container error-page-container{% endblock %}
+{% block content %}
+<section class="error-page glass-card" aria-labelledby="error-title">
+    <p class="error-code">500</p>
+    <div class="error-divider" aria-hidden="true"></div>
+    <p class="error-eyebrow">SERVER ERROR</p>
+    <h1 id="error-title">Something went wrong.</h1>
+    <p class="error-description">
+        Our server encountered an unexpected problem. Please try again in a few moments.
+    </p>
+    <a class="error-home-button" href="{% url 'index' %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Back to home
+    </a>
+</section>
+{% endblock %}
