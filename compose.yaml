@@ -41,6 +41,11 @@ services:
     volumes:
       - static_volume:/app/staticfiles
     environment: *app-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8000), 2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     depends_on:
       db:
         condition: service_healthy
@@ -54,6 +59,8 @@ services:
     restart: unless-stopped
     environment: *app-environment
     depends_on:
+      web-app:
+        condition: service_healthy
       db:
         condition: service_healthy
       redis:
