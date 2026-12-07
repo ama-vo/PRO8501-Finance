@@ -7,7 +7,7 @@ from django.utils import timezone
 from market.services import get_history
 import financedatabase as fd
 
-from Asset.forms import  CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
+from Asset.forms import  AssetForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
 from .models import Asset, CurrentAccount, Security, TaxWrapper, record_asset_snapshot
 from .functions import get_ticker, search_tickers
 
@@ -38,7 +38,7 @@ templates_map = {
 
 def build_asset_context(request):
 
-    assets = request.user.actif.filter(Closedate__isnull=True)
+    assets = request.user.actif.filter()
 
     total_asset_value = 0
     for asset_item in assets:
@@ -72,10 +72,14 @@ def homePageAsset(request):
         if asset_type == "init":
             return HttpResponse("")
 
-        else:
-            template_name = templates_map.get(asset_type) 
-            if template_name:
-                return render(request, template_name, {"wrappers"  : request.user.actif.filter(type='Tax Wrappers',Closedate__isnull=True),})
+        template_front = templates_map.get(asset_type)
+        form_class = ASSET_FORMS.get(asset_type)
+
+        if template_front:
+            context = {"wrappers": request.user.actif.filter(type='Tax Wrappers',Closedate__isnull=True)}
+            if form_class:
+                context["template_name"] = form_class(user=request.user)
+            return render(request, template_front, context)
 
         
     if request.method == "POST":
@@ -96,7 +100,7 @@ def homePageAsset(request):
                 
                 if request.headers.get("HX-Request"):
 
-                    assets = request.user.actif.filter(Closedate__isnull=True)
+                    assets = request.user.actif.all()
                     return render(request, "assetDescription.html", {"assets": assets})
             else:
                  print(form_info.errors)
@@ -167,14 +171,24 @@ def closeAsset(request, asset_id):
         elif wrapper_id is not None:
             TaxWrapper.objects.get(pk=wrapper_id).save(update_fields=["value"])
 
-    assets = request.user.actif.filter(Closedate__isnull=True)
+    assets = request.user.actif.filter()
+    return render(request, "assetDescription.html", {"assets": assets})
+
+@login_required
+def deleteAsset(request, asset_id):
+
+    if request.method == "POST":
+        asset = get_object_or_404(Asset, id=asset_id, user=request.user)
+        asset.delete()
+
+    assets = request.user.actif.all()
     return render(request, "assetDescription.html", {"assets": assets})
 
 @login_required
 def modifyAsset(request, asset_id):
     
     
-    asset = get_object_or_404(Asset, id=asset_id, user=request.user)
+    asset = get_object_or_404(Asset, id=asset_id, user=request.user, Closedate__isnull=True,)
     
     form_class = ASSET_FORMS.get(asset.get_type_display())
     assets = request.user.actif.all()

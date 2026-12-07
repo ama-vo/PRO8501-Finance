@@ -15,7 +15,7 @@ class SearchUserAssetForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         if user and "taxwrapper_link" in self.fields:
-            self.fields["taxwrapper_link"].queryset = TaxWrapper.objects.filter(user=user)
+            self.fields["taxwrapper_link"].queryset = TaxWrapper.objects.filter(user=user, Closedate__isnull=True)
 
 
 class CurrentAccountForm(SearchUserAssetForm):

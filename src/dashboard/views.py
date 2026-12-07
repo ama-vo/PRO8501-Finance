@@ -18,7 +18,6 @@ def dashboard(request):
         Asset.Asset_Type.TW: "Tax wrapper",
         Asset.Asset_Type.SC: "Stock",
         Asset.Asset_Type.PE: "Private equity",
-        Asset.Asset_Type.CRY: "Cryptocurrency",
         Asset.Asset_Type.PP: "Personal property",
         Asset.Asset_Type.RE: "Real estate",
     }
