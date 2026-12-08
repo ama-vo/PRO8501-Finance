@@ -122,5 +122,6 @@ La roadmap detaillee, les delais et les livrables du projet sont disponibles dan
 
 ## Documentation
 
+- [Graphe des modèles](docs/graphe_modeles.md)
 - [Cahier des charges](docs/cahier_des_charges.md)
 - [Cahier de laboratoire](docs/cahier_de_labo.md)

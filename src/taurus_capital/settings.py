@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'alerts',
     'dashboard.apps.DashboardConfig',
     'widget_tweaks',
+    'django_extensions',
 ]
 
 MIDDLEWARE = [
