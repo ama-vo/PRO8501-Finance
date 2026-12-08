@@ -3,7 +3,6 @@ from decimal import Decimal
 
 from django.db import migrations
 
-
 ASSET_ID_PATTERN = re.compile(r"\(#(?P<asset_id>\d+)\)$")
 
 

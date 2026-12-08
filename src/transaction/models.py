@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Transaction(models.Model):
     id = models.AutoField(primary_key=True)
     idCredit = models.ForeignKey(

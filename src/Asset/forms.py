@@ -1,8 +1,7 @@
 from django import forms
-from .models import (
-    Asset,CurrentAccount, SavingAccount, TaxWrapper, 
-    Security, PrivateEquity, Furniture, RealEstate
-)
+
+from .models import (Asset, CurrentAccount, Furniture, PrivateEquity,
+                     RealEstate, SavingAccount, Security, TaxWrapper)
 
 asset_common_field = ['name', 'Opendate', 'devise', 'value' ]
 

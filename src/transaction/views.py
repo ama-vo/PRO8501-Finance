@@ -10,13 +10,9 @@ from django.utils import timezone
 
 from Asset.models import Asset, record_asset_value_change
 
-from .forms import (
-    CreditTransactionForm,
-    DebitTransactionForm,
-    HistoryFilterForm,
-    TransactionCategoryForm,
-    TransferTransactionForm,
-)
+from .forms import (CreditTransactionForm, DebitTransactionForm,
+                    HistoryFilterForm, TransactionCategoryForm,
+                    TransferTransactionForm)
 from .models import HistoryEvent, Transaction, TransactionCategories
 
 

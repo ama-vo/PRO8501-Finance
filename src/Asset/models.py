@@ -1,15 +1,14 @@
 from datetime import date, datetime, time
 from decimal import Decimal
 
-from django.db import models
-from django.db.models import F
-from django.utils import timezone
-from authentification.models import FinanceUser
 import yfinance as yf
-from django.db.models import Sum
+from django.db import models
+from django.db.models import F, Sum
 from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
+from django.utils import timezone
 
+from authentification.models import FinanceUser
 
 
 class Asset(models.Model):

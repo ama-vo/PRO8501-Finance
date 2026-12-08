@@ -1,9 +1,10 @@
 from django.contrib import admin
 from django.urls import include, path
-from taurus_capital.views import custom_404, custom_500
-from authentification.views import index, login_user, signup, logout_user
 
-from Asset.views import deleteAsset, closeAsset, getAsset, homePageAsset, modifyAsset, tickerSearch
+from Asset.views import (closeAsset, deleteAsset, getAsset, homePageAsset,
+                         modifyAsset, tickerSearch)
+from authentification.views import index, login_user, logout_user, signup
+from taurus_capital.views import custom_404, custom_500
 
 urlpatterns = [
     path('admin/', admin.site.urls),

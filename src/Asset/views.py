@@ -1,17 +1,20 @@
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+import financedatabase as fd
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.views.decorators.http import require_POST
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from Asset.forms import (AssetForm, CurrentAccountForm, FurnitureForm,
+                         PrivateEquityForm, RealEstateForm, SavingAccountForm,
+                         SecurityForm, TaxWrapperForm)
 from market.services import get_history
-import financedatabase as fd
-
-from Asset.forms import  AssetForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
 from transaction.signals import record_asset_closed
-from .models import Asset, CurrentAccount, Security, TaxWrapper, record_asset_snapshot
-from .functions import get_ticker, search_tickers
 
+from .functions import get_ticker, search_tickers
+from .models import (Asset, CurrentAccount, Security, TaxWrapper,
+                     record_asset_snapshot)
 
 ASSET_FORMS = {
     'Ca': CurrentAccountForm,

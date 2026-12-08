@@ -1,10 +1,11 @@
+import pyotp
+import segno
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+
 from authentification.models import FinanceUser
-import pyotp
-import segno
 
 TOTP_ISSUER_NAME = "Taurus Capital"
 PENDING_TOTP_USER_SESSION_KEY = "pending_totp_user_id"

@@ -1,12 +1,13 @@
 import re
 from decimal import Decimal
+
 import yfinance as yf
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import close_old_connections
 from django.utils import timezone
-from .models import PriceAlert, format_price
 
+from .models import PriceAlert, format_price
 
 SYMBOL_PATTERN = re.compile(r"[A-Z0-9.^=\-]{1,20}")
 WORKER_CHANNEL = "price-worker"
