@@ -39,8 +39,7 @@ services:
       retries: 5
 
   web-app: 
-    build: .
-    image: taurus-image
+    image: ghcr.io/ama-vo/pro8501-finance:latest
     container_name: taurus-web-app
     volumes:
       - static_volume:/app/staticfiles
@@ -57,8 +56,7 @@ services:
         condition: service_healthy
 
   alert-worker:
-    image: taurus-image
-    pull_policy: never
+    image: ghcr.io/ama-vo/pro8501-finance:latest
     container_name: taurus-alert-worker
     entrypoint: ["python", "manage.py", "run_alert_worker"]
     restart: unless-stopped
