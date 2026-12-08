@@ -6,13 +6,20 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0007_allow_multiple_snapshots_per_timestamp'),
+        ("Asset", "0007_allow_multiple_snapshots_per_timestamp"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='taxwrapper',
-            name='tax_wrapper_type',
-            field=models.CharField(choices=[('PEA', 'Equity Savings Plan'), ('CTO', 'Ordinary Securities Account'), ('LI', 'Life Insurance'), ('PER', 'Retirement Savings Plan')]),
+            model_name="taxwrapper",
+            name="tax_wrapper_type",
+            field=models.CharField(
+                choices=[
+                    ("PEA", "Equity Savings Plan"),
+                    ("CTO", "Ordinary Securities Account"),
+                    ("LI", "Life Insurance"),
+                    ("PER", "Retirement Savings Plan"),
+                ]
+            ),
         ),
     ]

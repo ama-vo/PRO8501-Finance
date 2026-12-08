@@ -6,13 +6,21 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('transaction', '0006_fix_asset_creation_history'),
+        ("transaction", "0006_fix_asset_creation_history"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='historyevent',
-            name='event_type',
-            field=models.CharField(choices=[('transaction', 'Transaction'), ('asset_created', 'Asset created'), ('asset_closed', 'Asset closed')], default='transaction', max_length=20),
+            model_name="historyevent",
+            name="event_type",
+            field=models.CharField(
+                choices=[
+                    ("transaction", "Transaction"),
+                    ("asset_created", "Asset created"),
+                    ("asset_closed", "Asset closed"),
+                ],
+                default="transaction",
+                max_length=20,
+            ),
         ),
     ]

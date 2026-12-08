@@ -11,17 +11,21 @@ class PriceAlertForm(forms.ModelForm):
         model = PriceAlert
         fields = ["symbol", "direction", "target_price"]
         widgets = {
-            "symbol": forms.TextInput(attrs={
-                "class": "form-control",
-                "placeholder": "Ticker (e.g. AAPL, AIR.PA, BTC-USD)",
-                "autocomplete": "off",
-            }),
+            "symbol": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Ticker (e.g. AAPL, AIR.PA, BTC-USD)",
+                    "autocomplete": "off",
+                }
+            ),
             "direction": forms.Select(attrs={"class": "form-select"}),
-            "target_price": forms.NumberInput(attrs={
-                "class": "form-control",
-                "placeholder": "Target price",
-                "step": "any",
-            }),
+            "target_price": forms.NumberInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Target price",
+                    "step": "any",
+                }
+            ),
         }
 
     def clean_symbol(self):
@@ -33,4 +37,3 @@ class PriceAlertForm(forms.ModelForm):
         if self.current_price is None:
             raise forms.ValidationError("Ticker not found.")
         return symbol
-

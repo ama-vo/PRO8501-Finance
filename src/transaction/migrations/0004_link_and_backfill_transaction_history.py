@@ -9,9 +9,9 @@ def _transaction_values(transaction):
     credit = transaction.idCredit
     category = transaction.idCategories
     user_id = (
-        debit.user_id if debit else None
-    ) or (credit.user_id if credit else None) or (
-        category.idutilisateur_id if category else None
+        (debit.user_id if debit else None)
+        or (credit.user_id if credit else None)
+        or (category.idutilisateur_id if category else None)
     )
     if user_id is None:
         raise RuntimeError(
@@ -21,17 +21,11 @@ def _transaction_values(transaction):
     return {
         "user_id": user_id,
         "date": transaction.date,
-        "from_name": (
-            f"{debit.get_type_display()} (#{debit.pk})" if debit else ""
-        ),
-        "to_name": (
-            f"{credit.get_type_display()} (#{credit.pk})" if credit else ""
-        ),
+        "from_name": (f"{debit.get_type_display()} (#{debit.pk})" if debit else ""),
+        "to_name": (f"{credit.get_type_display()} (#{credit.pk})" if credit else ""),
         "name": transaction.name,
         "category": category.type if category else "",
-        "sub_category": (
-            (category.typePrecision or "") if category else ""
-        ),
+        "sub_category": ((category.typePrecision or "") if category else ""),
         "amount": -transaction.amount if debit else transaction.amount,
         "event_type": "transaction",
     }
@@ -59,27 +53,35 @@ def link_and_backfill_transactions(apps, schema_editor):
     HistoryEvent = apps.get_model("transaction", "HistoryEvent")
     unlinked_events = defaultdict(list)
 
-    for event in HistoryEvent.objects.filter(
-        event_type="transaction",
-        source_transaction__isnull=True,
-    ).order_by("pk").iterator():
-        unlinked_events[_event_key(
-            {
-                "user_id": event.user_id,
-                "date": event.date,
-                "from_name": event.from_name,
-                "to_name": event.to_name,
-                "name": event.name,
-                "category": event.category,
-                "sub_category": event.sub_category,
-                "amount": event.amount,
-                "event_type": event.event_type,
-            }
-        )].append(event.pk)
+    for event in (
+        HistoryEvent.objects.filter(
+            event_type="transaction",
+            source_transaction__isnull=True,
+        )
+        .order_by("pk")
+        .iterator()
+    ):
+        unlinked_events[
+            _event_key(
+                {
+                    "user_id": event.user_id,
+                    "date": event.date,
+                    "from_name": event.from_name,
+                    "to_name": event.to_name,
+                    "name": event.name,
+                    "category": event.category,
+                    "sub_category": event.sub_category,
+                    "amount": event.amount,
+                    "event_type": event.event_type,
+                }
+            )
+        ].append(event.pk)
 
-    for transaction in Transaction.objects.select_related(
-        "idDebit", "idCredit", "idCategories"
-    ).order_by("pk").iterator():
+    for transaction in (
+        Transaction.objects.select_related("idDebit", "idCredit", "idCategories")
+        .order_by("pk")
+        .iterator()
+    ):
         values = _transaction_values(transaction)
         matching_events = unlinked_events[_event_key(values)]
         if matching_events:

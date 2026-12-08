@@ -6,18 +6,24 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('alerts', '0001_initial'),
+        ("alerts", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='pricealert',
-            name='direction',
-            field=models.CharField(choices=[('above', 'Above'), ('below', 'Below')], max_length=5),
+            model_name="pricealert",
+            name="direction",
+            field=models.CharField(
+                choices=[("above", "Above"), ("below", "Below")], max_length=5
+            ),
         ),
         migrations.AlterField(
-            model_name='pricealert',
-            name='status',
-            field=models.CharField(choices=[('active', 'Active'), ('paused', 'Paused')], default='active', max_length=6),
+            model_name="pricealert",
+            name="status",
+            field=models.CharField(
+                choices=[("active", "Active"), ("paused", "Paused")],
+                default="active",
+                max_length=6,
+            ),
         ),
     ]

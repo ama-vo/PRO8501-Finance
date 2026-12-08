@@ -6,9 +6,8 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0008_alter_taxwrapper_tax_wrapper_type'),
-        ('Asset', '0009_remove_furniture_buyingdate_and_more'),
+        ("Asset", "0008_alter_taxwrapper_tax_wrapper_type"),
+        ("Asset", "0009_remove_furniture_buyingdate_and_more"),
     ]
 
-    operations = [
-    ]
+    operations = []

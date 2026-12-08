@@ -14,6 +14,7 @@ PERIODS = {
 
 INTRADAY = {"1m"}
 
+
 def get_history(symbol, period="1y", start=None):
 
     symbol = symbol.upper().strip()
@@ -42,7 +43,7 @@ def get_history(symbol, period="1y", start=None):
     data = {
         "symbol": symbol,
         "labels": df.index.strftime(date_format).tolist(),
-        "values": df["Close"].round(2).tolist()
+        "values": df["Close"].round(2).tolist(),
     }
 
     # On transforme les données qu'on a récupérées sur yfinance en dictionnaire

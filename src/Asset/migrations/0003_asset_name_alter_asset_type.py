@@ -6,19 +6,31 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0002_alter_cryptocurrency_codeslugcoingecko'),
+        ("Asset", "0002_alter_cryptocurrency_codeslugcoingecko"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='asset',
-            name='name',
-            field=models.CharField(default='test', max_length=100),
+            model_name="asset",
+            name="name",
+            field=models.CharField(default="test", max_length=100),
             preserve_default=False,
         ),
         migrations.AlterField(
-            model_name='asset',
-            name='type',
-            field=models.CharField(choices=[('Current Account', 'Cc'), ('Savings Accounts', 'Lb'), ('Tax Wrappers', 'Ef'), ('Stocks', 'Ac'), ('Private Equity', 'Pe'), ('Cryptocurrency', 'Cry'), ('Personal Property', 'Mob'), ('Real Estate', 'Imo')], max_length=19),
+            model_name="asset",
+            name="type",
+            field=models.CharField(
+                choices=[
+                    ("Current Account", "Cc"),
+                    ("Savings Accounts", "Lb"),
+                    ("Tax Wrappers", "Ef"),
+                    ("Stocks", "Ac"),
+                    ("Private Equity", "Pe"),
+                    ("Cryptocurrency", "Cry"),
+                    ("Personal Property", "Mob"),
+                    ("Real Estate", "Imo"),
+                ],
+                max_length=19,
+            ),
         ),
     ]

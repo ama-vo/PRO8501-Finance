@@ -22,10 +22,6 @@ def stock_history(request, symbol):
         return JsonResponse({"error": str(e)}, status=400)
 
     if data is None:
-        return JsonResponse(
-            {"error": f"Ticker not found: {symbol}"},
-            status=404
-        )
+        return JsonResponse({"error": f"Ticker not found: {symbol}"}, status=404)
 
     return JsonResponse(data)
-

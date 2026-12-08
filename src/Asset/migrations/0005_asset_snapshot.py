@@ -7,31 +7,39 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0004_taxwrapper_tax_wrapper_type_alter_asset_type_and_more'),
+        ("Asset", "0004_taxwrapper_tax_wrapper_type_alter_asset_type_and_more"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='AssetSnapshot',
+            name="AssetSnapshot",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('date', models.DateField()),
-                ('value', models.DecimalField(decimal_places=2, max_digits=18)),
                 (
-                    'asset',
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("date", models.DateField()),
+                ("value", models.DecimalField(decimal_places=2, max_digits=18)),
+                (
+                    "asset",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='snapshots',
-                        to='Asset.asset',
+                        related_name="snapshots",
+                        to="Asset.asset",
                     ),
                 ),
             ],
             options={
-                'ordering': ('date', 'pk'),
-                'constraints': [
+                "ordering": ("date", "pk"),
+                "constraints": [
                     models.UniqueConstraint(
-                        fields=('asset', 'date'),
-                        name='unique_asset_snapshot_per_day',
+                        fields=("asset", "date"),
+                        name="unique_asset_snapshot_per_day",
                     ),
                 ],
             },

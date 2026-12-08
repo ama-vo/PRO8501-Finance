@@ -6,9 +6,8 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0005_alter_taxwrapper_tax_wrapper_type'),
-        ('Asset', '0007_allow_multiple_snapshots_per_timestamp'),
+        ("Asset", "0005_alter_taxwrapper_tax_wrapper_type"),
+        ("Asset", "0007_allow_multiple_snapshots_per_timestamp"),
     ]
 
-    operations = [
-    ]
+    operations = []

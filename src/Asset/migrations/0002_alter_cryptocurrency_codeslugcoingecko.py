@@ -6,13 +6,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0001_initial'),
+        ("Asset", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='cryptocurrency',
-            name='codeSlugCoinGecko',
+            model_name="cryptocurrency",
+            name="codeSlugCoinGecko",
             field=models.IntegerField(),
         ),
     ]

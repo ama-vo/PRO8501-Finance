@@ -10,9 +10,13 @@ from django.utils import timezone
 
 from Asset.models import Asset, record_asset_value_change
 
-from .forms import (CreditTransactionForm, DebitTransactionForm,
-                    HistoryFilterForm, TransactionCategoryForm,
-                    TransferTransactionForm)
+from .forms import (
+    CreditTransactionForm,
+    DebitTransactionForm,
+    HistoryFilterForm,
+    TransactionCategoryForm,
+    TransferTransactionForm,
+)
 from .models import HistoryEvent, Transaction, TransactionCategories
 
 
@@ -22,10 +26,14 @@ def _transaction_category(user, form):
     if category is not None or not category_type:
         return category
 
-    category = TransactionCategories.objects.filter(
-        idutilisateur=user,
-        type=category_type,
-    ).filter(Q(typePrecision__isnull=True) | Q(typePrecision="")).first()
+    category = (
+        TransactionCategories.objects.filter(
+            idutilisateur=user,
+            type=category_type,
+        )
+        .filter(Q(typePrecision__isnull=True) | Q(typePrecision=""))
+        .first()
+    )
     if category is not None:
         return category
 
@@ -52,11 +60,15 @@ def _save_account_transaction(user, form, account_field, is_debit):
     snapshot_time = _transaction_snapshot_time(transaction_date)
 
     with transaction.atomic():
-        account = Asset.objects.select_for_update().filter(
-            pk=account.pk,
-            user=user,
-            Closedate__isnull=True,
-        ).first()
+        account = (
+            Asset.objects.select_for_update()
+            .filter(
+                pk=account.pk,
+                user=user,
+                Closedate__isnull=True,
+            )
+            .first()
+        )
         if account is None:
             form.add_error(
                 account_field,
@@ -328,9 +340,7 @@ def _history_row(event):
         and event.to_name
     )
     amount = (
-        abs(event.amount)
-        if is_transfer and event.amount is not None
-        else event.amount
+        abs(event.amount) if is_transfer and event.amount is not None else event.amount
     )
     if event.event_type == HistoryEvent.EventType.ASSET_CREATED:
         amount_class = "text-white-50"
@@ -397,9 +407,7 @@ def historic(request):
                     | (transfer_query & Q(amount=-amount_filter))
                 )
             else:
-                events = events.filter(amount=amount_filter).exclude(
-                    transfer_query
-                )
+                events = events.filter(amount=amount_filter).exclude(transfer_query)
     else:
         events = events.none()
 

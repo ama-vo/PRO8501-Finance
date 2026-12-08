@@ -14,9 +14,9 @@ def copy_existing_transactions(apps, schema_editor):
         credit = transaction.idCredit
         category = transaction.idCategories
         user_id = (
-            debit.user_id if debit else None
-        ) or (credit.user_id if credit else None) or (
-            category.idutilisateur_id if category else None
+            (debit.user_id if debit else None)
+            or (credit.user_id if credit else None)
+            or (category.idutilisateur_id if category else None)
         )
         if user_id is None:
             raise RuntimeError(
@@ -35,9 +35,7 @@ def copy_existing_transactions(apps, schema_editor):
                 ),
                 name=transaction.name,
                 category=category.type if category else "",
-                sub_category=(
-                    (category.typePrecision or "") if category else ""
-                ),
+                sub_category=((category.typePrecision or "") if category else ""),
                 amount=-transaction.amount if debit else transaction.amount,
                 event_type="transaction",
             )

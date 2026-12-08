@@ -37,7 +37,11 @@ def dashboard(request):
         currency = row["devise"]
         allocation = allocations_by_currency.setdefault(
             currency,
-            {"currency": currency_labels.get(currency, currency), "labels": [], "values": []},
+            {
+                "currency": currency_labels.get(currency, currency),
+                "labels": [],
+                "values": [],
+            },
         )
         allocation["labels"].append(asset_type_labels.get(row["type"], row["type"]))
         allocation["values"].append(total)
@@ -69,24 +73,18 @@ def dashboard(request):
             history_points.append(point)
 
     history_currencies = sorted(
-        {
-            currency
-            for point in history_points
-            for currency in point["totals"]
-        }
+        {currency for point in history_points for currency in point["totals"]}
     )
     history_chart_data = {
         "timestamps": [
-            int(point["date"].timestamp() * 1000)
-            for point in history_points
+            int(point["date"].timestamp() * 1000) for point in history_points
         ],
         "time_zone": timezone.get_current_timezone_name(),
         "datasets": [
             {
                 "label": currency_labels.get(currency, currency),
                 "data": [
-                    float(point["totals"].get(currency, 0))
-                    for point in history_points
+                    float(point["totals"].get(currency, 0)) for point in history_points
                 ],
             }
             for currency in history_currencies

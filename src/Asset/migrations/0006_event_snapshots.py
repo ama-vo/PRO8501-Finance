@@ -20,9 +20,9 @@ def create_initial_snapshots(apps, schema_editor):
             date=captured_at,
             value=Decimal(str(asset.value)).quantize(Decimal("0.01")),
         )
-        for asset in Asset.objects.using(database).exclude(
-            pk__in=existing_asset_ids
-        ).iterator()
+        for asset in Asset.objects.using(database)
+        .exclude(pk__in=existing_asset_ids)
+        .iterator()
     ]
     AssetSnapshot.objects.using(database).bulk_create(snapshots)
 
@@ -30,24 +30,24 @@ def create_initial_snapshots(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0005_asset_snapshot'),
+        ("Asset", "0005_asset_snapshot"),
     ]
 
     operations = [
         migrations.RemoveConstraint(
-            model_name='assetsnapshot',
-            name='unique_asset_snapshot_per_day',
+            model_name="assetsnapshot",
+            name="unique_asset_snapshot_per_day",
         ),
         migrations.AlterField(
-            model_name='assetsnapshot',
-            name='date',
+            model_name="assetsnapshot",
+            name="date",
             field=models.DateTimeField(default=django.utils.timezone.now),
         ),
         migrations.AddConstraint(
-            model_name='assetsnapshot',
+            model_name="assetsnapshot",
             constraint=models.UniqueConstraint(
-                fields=('asset', 'date'),
-                name='unique_asset_snapshot_timestamp',
+                fields=("asset", "date"),
+                name="unique_asset_snapshot_timestamp",
             ),
         ),
         migrations.RunPython(create_initial_snapshots, migrations.RunPython.noop),

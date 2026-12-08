@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 REFRESH_SECONDS = 5
 
+
 class Watcher:
     def __init__(self):
         self.channel_layer = get_channel_layer()
@@ -61,9 +62,7 @@ class Watcher:
 
     async def read_watch_requests(self):
         while True:
-            message = await self.channel_layer.receive(
-                services.WORKER_CHANNEL
-            )
+            message = await self.channel_layer.receive(services.WORKER_CHANNEL)
 
             watch_id = message["watch_id"]
             symbols = set(message["symbols"])
@@ -80,7 +79,7 @@ class Watcher:
         if symbol not in self.symbols or price is None:
             return
 
-        if symbol in self.watched_symbols() :
+        if symbol in self.watched_symbols():
             await self.publish_tick(symbol, price)
 
         await sync_to_async(services.check_price)(symbol, price)

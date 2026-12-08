@@ -15,7 +15,10 @@ WORKER_CHANNEL = "price-worker"
 
 def tick_group(symbol):
     return "ticks_" + symbol.replace("^", "_I_").replace("=", "_E_")
+
+
 # Channels allows only letters and underscore, but Yahoo's ticker  has '=' and '^' in their name
+
 
 def to_price(value):
     try:
@@ -30,8 +33,9 @@ def to_price(value):
 def active_symbols():
     close_old_connections()
     return set(
-        PriceAlert.objects.filter(status=PriceAlert.Status.ACTIVE)
-        .values_list("symbol", flat=True)
+        PriceAlert.objects.filter(status=PriceAlert.Status.ACTIVE).values_list(
+            "symbol", flat=True
+        )
     )
 
 
@@ -45,7 +49,7 @@ def current_price(symbol):
 def check_price(symbol, price):
     close_old_connections()
     alerts = PriceAlert.objects.filter(symbol=symbol, status=PriceAlert.Status.ACTIVE)
-    
+
     for alert in alerts:
         if alert.is_reached_by(price):
             trigger_alert(alert, price)

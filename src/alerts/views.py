@@ -27,7 +27,7 @@ def alert_list(request):
             else:
                 messages.success(request, f"Alert created for {alert.symbol}.")
             return redirect("alerts")
-        
+
     else:
         symbol = request.GET.get("symbol", "").strip().upper()
         form = PriceAlertForm(initial={"symbol": symbol})
@@ -64,7 +64,7 @@ def alert_toggle(request, pk):
 @login_required
 @require_POST
 def alert_delete(request, pk):
-    alert=get_object_or_404(PriceAlert, pk=pk, user=request.user)
+    alert = get_object_or_404(PriceAlert, pk=pk, user=request.user)
     alert.delete()
     messages.success(request, f"Alert on {alert.symbol} deleted.")
     return redirect("alerts")

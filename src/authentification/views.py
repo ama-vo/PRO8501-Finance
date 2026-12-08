@@ -65,9 +65,7 @@ def totp_verify(request):
         request.session.pop(PENDING_TOTP_ENROLLMENT_SECRET_SESSION_KEY, None)
         return redirect("login")
 
-    enrollment_secret = request.session.get(
-        PENDING_TOTP_ENROLLMENT_SECRET_SESSION_KEY
-    )
+    enrollment_secret = request.session.get(PENDING_TOTP_ENROLLMENT_SECRET_SESSION_KEY)
     secret = enrollment_secret or user.totp_secret
     if not secret:
         request.session.pop(PENDING_TOTP_USER_SESSION_KEY, None)
@@ -145,7 +143,11 @@ def signup(request):
             phone="",
         )
         request.session[PENDING_TOTP_USER_SESSION_KEY] = new_user.pk
-        request.session[PENDING_TOTP_ENROLLMENT_SECRET_SESSION_KEY] = pyotp.random_base32()
+        request.session[PENDING_TOTP_ENROLLMENT_SECRET_SESSION_KEY] = (
+            pyotp.random_base32()
+        )
         return redirect("totp_verify")
 
-    return render(request, "signin/signup.html", {"messages": visible_messages(request)})
+    return render(
+        request, "signin/signup.html", {"messages": visible_messages(request)}
+    )

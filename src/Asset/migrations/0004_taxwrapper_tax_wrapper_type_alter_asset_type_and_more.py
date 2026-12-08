@@ -6,24 +6,50 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0003_asset_name_alter_asset_type'),
+        ("Asset", "0003_asset_name_alter_asset_type"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='taxwrapper',
-            name='tax_wrapper_type',
-            field=models.CharField(choices=[('Equity Savings Plan', 'Pea'), ('Ordinary Securities Account', 'Cto'), ('Life Insurance', 'Li'), ('Retirement Savings Plan', 'Per')], default='CTO'),
+            model_name="taxwrapper",
+            name="tax_wrapper_type",
+            field=models.CharField(
+                choices=[
+                    ("Equity Savings Plan", "Pea"),
+                    ("Ordinary Securities Account", "Cto"),
+                    ("Life Insurance", "Li"),
+                    ("Retirement Savings Plan", "Per"),
+                ],
+                default="CTO",
+            ),
             preserve_default=False,
         ),
         migrations.AlterField(
-            model_name='asset',
-            name='type',
-            field=models.CharField(choices=[('Current Account', 'Ca'), ('Savings Accounts', 'Sa'), ('Tax Wrappers', 'Tw'), ('Stocks', 'Sc'), ('Private Equity', 'Pe'), ('Cryptocurrency', 'Cry'), ('Personal Property', 'Pp'), ('Real Estate', 'Re')], max_length=19),
+            model_name="asset",
+            name="type",
+            field=models.CharField(
+                choices=[
+                    ("Current Account", "Ca"),
+                    ("Savings Accounts", "Sa"),
+                    ("Tax Wrappers", "Tw"),
+                    ("Stocks", "Sc"),
+                    ("Private Equity", "Pe"),
+                    ("Cryptocurrency", "Cry"),
+                    ("Personal Property", "Pp"),
+                    ("Real Estate", "Re"),
+                ],
+                max_length=19,
+            ),
         ),
         migrations.AlterField(
-            model_name='security',
-            name='security_type',
-            field=models.CharField(choices=[('SS', 'Single Stock'), ('ETF', 'Exchange Traded Fund'), ('Bond', 'Bo')]),
+            model_name="security",
+            name="security_type",
+            field=models.CharField(
+                choices=[
+                    ("SS", "Single Stock"),
+                    ("ETF", "Exchange Traded Fund"),
+                    ("Bond", "Bo"),
+                ]
+            ),
         ),
     ]

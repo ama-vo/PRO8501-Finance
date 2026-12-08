@@ -6,38 +6,43 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from Asset.forms import (AssetForm, CurrentAccountForm, FurnitureForm,
-                         PrivateEquityForm, RealEstateForm, SavingAccountForm,
-                         SecurityForm, TaxWrapperForm)
+from Asset.forms import (
+    AssetForm,
+    CurrentAccountForm,
+    FurnitureForm,
+    PrivateEquityForm,
+    RealEstateForm,
+    SavingAccountForm,
+    SecurityForm,
+    TaxWrapperForm,
+)
 from market.services import get_history
 from transaction.signals import record_asset_closed
 
 from .functions import get_ticker, search_tickers
-from .models import (Asset, CurrentAccount, Security, TaxWrapper,
-                     record_asset_snapshot)
+from .models import Asset, CurrentAccount, Security, TaxWrapper, record_asset_snapshot
 
 ASSET_FORMS = {
-    'Ca': CurrentAccountForm,
-    'Sa': SavingAccountForm,
-    'Tw': TaxWrapperForm,
-    'Sc': SecurityForm,
-    'Pe': PrivateEquityForm,
-    'Pp': FurnitureForm,
-    'Re': RealEstateForm,
+    "Ca": CurrentAccountForm,
+    "Sa": SavingAccountForm,
+    "Tw": TaxWrapperForm,
+    "Sc": SecurityForm,
+    "Pe": PrivateEquityForm,
+    "Pp": FurnitureForm,
+    "Re": RealEstateForm,
 }
 
 
 templates_map = {
-            'Ca': 'asset_type_attributs/current_account.html',
-            'Sa': 'asset_type_attributs/saving_account.html',
-            'Tw': 'asset_type_attributs/tax_wrapper.html',
-            'Sc': 'asset_type_attributs/security.html',
-            'Pe': 'asset_type_attributs/private_equity.html',
-            'Cry': 'asset_type_attributs/cryptocurrency.html',
-            'Pp': 'asset_type_attributs/furniture.html',
-            'Re': 'asset_type_attributs/real_estate.html',
-
-        }
+    "Ca": "asset_type_attributs/current_account.html",
+    "Sa": "asset_type_attributs/saving_account.html",
+    "Tw": "asset_type_attributs/tax_wrapper.html",
+    "Sc": "asset_type_attributs/security.html",
+    "Pe": "asset_type_attributs/private_equity.html",
+    "Cry": "asset_type_attributs/cryptocurrency.html",
+    "Pp": "asset_type_attributs/furniture.html",
+    "Re": "asset_type_attributs/real_estate.html",
+}
 
 
 def build_asset_context(request):
@@ -46,16 +51,18 @@ def build_asset_context(request):
 
     total_asset_value = 0
     for asset_item in assets:
-        if asset_item.type != 'Stocks':
+        if asset_item.type != "Stocks":
             total_asset_value += asset_item.value
 
     asset_percentage = {}
     if total_asset_value > 0:
         for asset_item in assets:
-            if asset_item.type != 'Stocks':
+            if asset_item.type != "Stocks":
                 key = str(asset_item.type).replace(" ", "_")
                 percentage = (asset_item.value / total_asset_value) * 100
-                asset_percentage[key] = round(asset_percentage.get(key, 0) + percentage, 1)
+                asset_percentage[key] = round(
+                    asset_percentage.get(key, 0) + percentage, 1
+                )
 
     return {
         "assets": assets,
@@ -63,13 +70,12 @@ def build_asset_context(request):
         "currency": Asset.Devise.choices,
         "total_asset_value": total_asset_value,
         "asset_percentages": asset_percentage,
-        "common_fields": AssetForm()
+        "common_fields": AssetForm(),
     }
 
 
 @login_required
 def homePageAsset(request):
-
 
     if request.headers.get("HX-Request") and request.method == "GET":
         asset_type = request.GET.get("asset_type")
@@ -80,56 +86,62 @@ def homePageAsset(request):
         form_class = ASSET_FORMS.get(asset_type)
 
         if template_front:
-            context = {"wrappers": request.user.actif.filter(type='Tax Wrappers',Closedate__isnull=True)}
+            context = {
+                "wrappers": request.user.actif.filter(
+                    type="Tax Wrappers", Closedate__isnull=True
+                )
+            }
             if form_class:
                 context["template_name"] = form_class(user=request.user)
             return render(request, template_front, context)
 
-        
     if request.method == "POST":
 
         asset_type = request.POST.get("asset_type")
-        
+
         form_class = ASSET_FORMS.get(asset_type)
-        
+
         if form_class:
 
             form_info = form_class(request.POST, user=request.user)
-            
+
             if form_info.is_valid():
 
                 asset = form_info.save(commit=False)
                 asset.user = request.user
                 asset.save()
-                
+
                 if request.headers.get("HX-Request"):
 
                     assets = request.user.actif.all()
                     return render(request, "assetDescription.html", {"assets": assets})
             else:
-                 print(form_info.errors)
+                print(form_info.errors)
 
-        
         return render(request, "asset_homepage.html", build_asset_context(request))
-    
+
     return render(request, "asset_homepage.html", build_asset_context(request))
+
 
 @login_required
 def tickerSearch(request):
 
-    
     security_type = request.GET.get("security_type")
     print(security_type)
     search = request.GET.get("ticker_code", "").strip()
 
     if security_type != "ETF" and security_type != "SS" and security_type != "CRY":
-        return HttpResponse('<div class="text-secondary small">No catalogue for bonds. Enter the ticker by hand.</div>')
+        return HttpResponse(
+            '<div class="text-secondary small">No catalogue for bonds. Enter the ticker by hand.</div>'
+        )
 
     if len(search) < 2:
-        return HttpResponse('<div class="text-secondary small">Type at least 2 characters.</div>')
+        return HttpResponse(
+            '<div class="text-secondary small">Type at least 2 characters.</div>'
+        )
 
     tickers = search_tickers(security_type, search)
-    return render(request, 'stocksSearch/ticker_results.html', {"tickers": tickers})
+    return render(request, "stocksSearch/ticker_results.html", {"tickers": tickers})
 
 
 @login_required
@@ -156,10 +168,14 @@ def closeAsset(request, asset_id):
             )
             TaxWrapper.objects.filter(pk=asset.pk).update(cash_balance=0)
         elif asset.type == Asset.Asset_Type.SC:
-            wrapper_id = Security.objects.filter(pk=asset.pk).values_list(
-                "taxwrapper_link_id",
-                flat=True,
-            ).first()
+            wrapper_id = (
+                Security.objects.filter(pk=asset.pk)
+                .values_list(
+                    "taxwrapper_link_id",
+                    flat=True,
+                )
+                .first()
+            )
 
         previous_values = dict(
             Asset.objects.filter(pk__in=closed_assets).values_list("pk", "value")
@@ -173,8 +189,10 @@ def closeAsset(request, asset_id):
 
         for closed_asset in Asset.objects.filter(pk__in=closed_assets):
             record_asset_snapshot(closed_asset, captured_at=closed_at)
-            record_asset_closed(closed_asset, previous_values.get(closed_asset.pk, 0), closed_date)
-            
+            record_asset_closed(
+                closed_asset, previous_values.get(closed_asset.pk, 0), closed_date
+            )
+
         if asset.type == Asset.Asset_Type.TW:
             TaxWrapper.objects.get(pk=asset.pk).save(update_fields=["value"])
         elif wrapper_id is not None:
@@ -182,6 +200,7 @@ def closeAsset(request, asset_id):
 
     assets = request.user.actif.filter()
     return render(request, "assetDescription.html", {"assets": assets})
+
 
 @login_required
 def deleteAsset(request, asset_id):
@@ -193,23 +212,27 @@ def deleteAsset(request, asset_id):
     assets = request.user.actif.all()
     return render(request, "assetDescription.html", {"assets": assets})
 
+
 @login_required
 def modifyAsset(request, asset_id):
-    
-    
-    asset = get_object_or_404(Asset, id=asset_id, user=request.user, Closedate__isnull=True,)
-    
+
+    asset = get_object_or_404(
+        Asset,
+        id=asset_id,
+        user=request.user,
+        Closedate__isnull=True,
+    )
+
     form_class = ASSET_FORMS.get(asset.get_type_display())
     assets = request.user.actif.all()
-    asset_type_model = get_object_or_404(form_class._meta.model, id=asset_id, user=request.user)
-    
-    
-    
+    asset_type_model = get_object_or_404(
+        form_class._meta.model, id=asset_id, user=request.user
+    )
 
     if request.method == "POST":
 
         form = form_class(request.POST, instance=asset_type_model, user=request.user)
-        
+
         if form.is_valid():
             form.save()
         else:
@@ -218,19 +241,19 @@ def modifyAsset(request, asset_id):
         assets = request.user.actif.all()
         return render(request, "assetDescription.html", {"assets": assets})
 
-    
     form = form_class(instance=asset_type_model, user=request.user)
     context = {
         "common_fields": form,
         "template_name": form,
-        "assets" : assets,
-        "asset" : asset,
+        "assets": assets,
+        "asset": asset,
         "attributs_template": templates_map.get(asset.get_type_display()),
     }
     return render(request, "modalFormContent.html", context)
 
+
 @login_required
-def getAsset(request,asset_id):
+def getAsset(request, asset_id):
 
     security = get_object_or_404(
         Security,
@@ -241,24 +264,23 @@ def getAsset(request,asset_id):
     history = get_history(security.ticker_code, start=security.Opendate)
 
     if history:
-        
-        ticker_info = get_ticker(security.security_type,security.ticker_code)
-        
-        
+
+        ticker_info = get_ticker(security.security_type, security.ticker_code)
+
         prices = history["values"]
         last_close = prices[-1]
-        
-        dates = history['labels']
-        last_date = dates[-1]
-        
-        current_value = round(last_close * security.shares_count,2)
-        gain = round(current_value - security.value,2)
 
-        actual_values =[]
+        dates = history["labels"]
+        last_date = dates[-1]
+
+        current_value = round(last_close * security.shares_count, 2)
+        gain = round(current_value - security.value, 2)
+
+        actual_values = []
 
         for price in prices:
 
-            actual_values.append(round(price*security.shares_count,2))
+            actual_values.append(round(price * security.shares_count, 2))
 
         chart_value = {
             "labels": dates,
@@ -284,12 +306,13 @@ def getAsset(request,asset_id):
             context["buy_price"] = round(security.value / security.shares_count, 2)
 
         if security.taxwrapper_link.value:
-            context["wrapper_share"] = round(security.value / security.taxwrapper_link.value * 100, 1)
+            context["wrapper_share"] = round(
+                security.value / security.taxwrapper_link.value * 100, 1
+            )
 
         if security.security_type in ("SS", "ETF"):
-            context["company"] = get_ticker(security.security_type, security.ticker_code)
-    
+            context["company"] = get_ticker(
+                security.security_type, security.ticker_code
+            )
 
-
-    return render(request,"getAsset.html", context)
-
+    return render(request, "getAsset.html", context)

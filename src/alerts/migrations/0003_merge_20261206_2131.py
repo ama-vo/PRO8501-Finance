@@ -6,9 +6,8 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('alerts', '0002_alter_pricealert_direction_alter_pricealert_status'),
-        ('alerts', '0002_simplify_alerts'),
+        ("alerts", "0002_alter_pricealert_direction_alter_pricealert_status"),
+        ("alerts", "0002_simplify_alerts"),
     ]
 
-    operations = [
-    ]
+    operations = []

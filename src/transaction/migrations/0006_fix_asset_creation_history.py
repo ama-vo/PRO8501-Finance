@@ -11,9 +11,7 @@ def fix_asset_creation_history(apps, schema_editor):
     HistoryEvent = apps.get_model("transaction", "HistoryEvent")
     database = schema_editor.connection.alias
 
-    events = HistoryEvent.objects.using(database).filter(
-        event_type="asset_created"
-    )
+    events = HistoryEvent.objects.using(database).filter(event_type="asset_created")
     asset_ids = set()
     for event in events.iterator():
         match = ASSET_ID_PATTERN.search(event.to_name)
@@ -22,8 +20,7 @@ def fix_asset_creation_history(apps, schema_editor):
 
     assets = Asset.objects.using(database).filter(pk__in=asset_ids)
     assets_by_owner_and_id = {
-        (asset.user_id, asset.pk): asset
-        for asset in assets.iterator()
+        (asset.user_id, asset.pk): asset for asset in assets.iterator()
     }
 
     for event in events.iterator():

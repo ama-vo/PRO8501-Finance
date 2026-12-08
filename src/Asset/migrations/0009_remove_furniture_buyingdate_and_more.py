@@ -6,33 +6,50 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0008_merge_20261206_2245'),
+        ("Asset", "0008_merge_20261206_2245"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='furniture',
-            name='BuyingDate',
+            model_name="furniture",
+            name="BuyingDate",
         ),
         migrations.RemoveField(
-            model_name='savingaccount',
-            name='net_rate',
+            model_name="savingaccount",
+            name="net_rate",
         ),
         migrations.RemoveField(
-            model_name='taxwrapper',
-            name='subscription_date',
+            model_name="taxwrapper",
+            name="subscription_date",
         ),
         migrations.AlterField(
-            model_name='asset',
-            name='type',
-            field=models.CharField(choices=[('Current Account', 'Ca'), ('Savings Accounts', 'Sa'), ('Tax Wrappers', 'Tw'), ('Stocks', 'Sc'), ('Private Equity', 'Pe'), ('Personal Property', 'Pp'), ('Real Estate', 'Re')], max_length=19),
+            model_name="asset",
+            name="type",
+            field=models.CharField(
+                choices=[
+                    ("Current Account", "Ca"),
+                    ("Savings Accounts", "Sa"),
+                    ("Tax Wrappers", "Tw"),
+                    ("Stocks", "Sc"),
+                    ("Private Equity", "Pe"),
+                    ("Personal Property", "Pp"),
+                    ("Real Estate", "Re"),
+                ],
+                max_length=19,
+            ),
         ),
         migrations.AlterField(
-            model_name='security',
-            name='security_type',
-            field=models.CharField(choices=[('SS', 'Single Stock'), ('ETF', 'Exchange Traded Fund'), ('CRY', 'Cryptocurrencies')]),
+            model_name="security",
+            name="security_type",
+            field=models.CharField(
+                choices=[
+                    ("SS", "Single Stock"),
+                    ("ETF", "Exchange Traded Fund"),
+                    ("CRY", "Cryptocurrencies"),
+                ]
+            ),
         ),
         migrations.DeleteModel(
-            name='Cryptocurrency',
+            name="Cryptocurrency",
         ),
     ]

@@ -67,7 +67,6 @@ def record_asset_creation(sender, instance, created, **kwargs):
     )
 
 
-
 def record_asset_closed(asset, previous_value, closed_date):
     HistoryEvent.objects.create(
         user=asset.user,

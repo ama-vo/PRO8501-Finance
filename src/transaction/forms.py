@@ -23,9 +23,7 @@ class TransactionEntryForm(forms.Form):
     date = forms.DateField(
         label="Date",
         initial=timezone.localdate,
-        widget=forms.DateInput(
-            attrs={"type": "date", "class": "form-control"}
-        ),
+        widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}),
     )
     name = forms.CharField(
         label="Name",
@@ -64,9 +62,7 @@ class TransactionEntryForm(forms.Form):
         self.user = user
         categories = TransactionCategories.objects.filter(idutilisateur=user)
         category_types = (
-            categories.order_by("type")
-            .values_list("type", flat=True)
-            .distinct()
+            categories.order_by("type").values_list("type", flat=True).distinct()
         )
         self.fields["category_type"].choices = [
             ("", "No category"),
@@ -82,10 +78,9 @@ class TransactionEntryForm(forms.Form):
             }
         )
 
-        selected_type = (
-            self.data.get(self.add_prefix("category_type"))
-            or self.initial.get("category_type")
-        )
+        selected_type = self.data.get(
+            self.add_prefix("category_type")
+        ) or self.initial.get("category_type")
         if selected_type:
             specific_names = (
                 categories.filter(type=selected_type)
@@ -100,7 +95,6 @@ class TransactionEntryForm(forms.Form):
                 *((name, name) for name in specific_names),
             ]
 
-
     def clean(self):
         cleaned_data = super().clean()
         transaction_date = cleaned_data.get("date")
@@ -111,11 +105,7 @@ class TransactionEntryForm(forms.Form):
             "destination_asset",
         ):
             asset = cleaned_data.get(field_name)
-            if (
-                transaction_date
-                and asset
-                and transaction_date < asset.Opendate
-            ):
+            if transaction_date and asset and transaction_date < asset.Opendate:
                 self.add_error(
                     "date",
                     f"The date cannot be before {asset.name}'s opening date.",
@@ -132,9 +122,7 @@ class TransactionEntryForm(forms.Form):
             type=category_type,
         )
         if sub_category:
-            category = matching_categories.filter(
-                typePrecision=sub_category
-            ).first()
+            category = matching_categories.filter(typePrecision=sub_category).first()
         else:
             category = matching_categories.filter(
                 Q(typePrecision__isnull=True) | Q(typePrecision="")
@@ -297,7 +285,7 @@ class TransactionCategoryForm(forms.ModelForm):
             if existing_categories.exists():
                 self.add_error(
                     "typePrecision",
-                    "This Category Type is already linked to a sub-category. " \
+                    "This Category Type is already linked to a sub-category. "
                     "You can't create the same pair twice.",
                 )
 
@@ -373,9 +361,7 @@ class HistoryFilterForm(forms.Form):
         label="Amount (+/-)",
         max_digits=10,
         decimal_places=2,
-        widget=forms.NumberInput(
-            attrs={"class": "form-control", "step": "0.01"}
-        ),
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
     )
 
     def __init__(self, *args, events, **kwargs):

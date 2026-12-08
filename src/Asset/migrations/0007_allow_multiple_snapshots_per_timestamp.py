@@ -6,12 +6,12 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('Asset', '0006_event_snapshots'),
+        ("Asset", "0006_event_snapshots"),
     ]
 
     operations = [
         migrations.RemoveConstraint(
-            model_name='assetsnapshot',
-            name='unique_asset_snapshot_timestamp',
+            model_name="assetsnapshot",
+            name="unique_asset_snapshot_timestamp",
         ),
     ]

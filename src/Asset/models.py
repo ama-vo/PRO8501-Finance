@@ -14,23 +14,21 @@ from authentification.models import FinanceUser
 class Asset(models.Model):
 
     class Asset_Type(models.TextChoices):
-        CA = 'Current Account' 
-        SA = 'Savings Accounts'
-        TW = 'Tax Wrappers' 
-        SC = 'Stocks' 
-        PE = 'Private Equity'
-        PP = 'Personal Property' 
-        RE = 'Real Estate'
-
+        CA = "Current Account"
+        SA = "Savings Accounts"
+        TW = "Tax Wrappers"
+        SC = "Stocks"
+        PE = "Private Equity"
+        PP = "Personal Property"
+        RE = "Real Estate"
 
     class Devise(models.TextChoices):
-        EUR = 'Euro', '€'
-        USD = 'US Dollar', '$'
-        GBP = 'British Pound', '£'
-        JPY = 'Japanese Yen', '¥'
-        CHF = 'Swiss Franc', 'CHF' 
-        CAD = 'Canadian Dollar', 'CA$' 
-            
+        EUR = "Euro", "€"
+        USD = "US Dollar", "$"
+        GBP = "British Pound", "£"
+        JPY = "Japanese Yen", "¥"
+        CHF = "Swiss Franc", "CHF"
+        CAD = "Canadian Dollar", "CA$"
 
     name = models.CharField(max_length=100)
     type = models.CharField(max_length=19, choices=Asset_Type)
@@ -38,10 +36,12 @@ class Asset(models.Model):
     Closedate = models.DateField(blank=True, null=True)
     value = models.FloatField(default=0)
     devise = models.CharField(choices=Devise, default=Devise.EUR)
-    user = models.ForeignKey( FinanceUser, on_delete=models.CASCADE, related_name="actif")
+    user = models.ForeignKey(
+        FinanceUser, on_delete=models.CASCADE, related_name="actif"
+    )
 
     def __str__(self):
-         return self.name
+        return self.name
 
 
 class AssetSnapshot(models.Model):
@@ -107,35 +107,42 @@ class CurrentAccount(Asset):
         super().save(*args, **kwargs)
 
     def __str__(self):
-             return self.name
+        return self.name
+
+
 class SavingAccount(Asset):
 
     is_regulate = models.BooleanField()
     ceilling = models.FloatField()
-    gross_rate = models.FloatField() 
-  
+    gross_rate = models.FloatField()
 
     def save(self, *args, **kwargs):
-            self.type = Asset.Asset_Type.SA
-            super().save(*args, **kwargs)
+        self.type = Asset.Asset_Type.SA
+        super().save(*args, **kwargs)
 
     def __str__(self):
-             return self.name
+        return self.name
+
 
 class TaxWrapper(Asset):
 
     class TaxWrapper_Type(models.TextChoices):
 
-        PEA = 'PEA', 'Equity Savings Plan'
-        CTO = 'CTO','Ordinary Securities Account'
-        LI = 'LI','Life Insurance'
-        PER = 'PER','Retirement Savings Plan'
+        PEA = "PEA", "Equity Savings Plan"
+        CTO = "CTO", "Ordinary Securities Account"
+        LI = "LI", "Life Insurance"
+        PER = "PER", "Retirement Savings Plan"
 
     tax_wrapper_type = models.CharField(choices=TaxWrapper_Type)
     cash_balance = models.FloatField()
 
     def securities_total(self):
-        return Security.objects.filter(taxwrapper_link=self).aggregate(total=Sum("value"))["total"] or 0
+        return (
+            Security.objects.filter(taxwrapper_link=self).aggregate(total=Sum("value"))[
+                "total"
+            ]
+            or 0
+        )
 
     @property
     def active_securities(self):
@@ -146,54 +153,61 @@ class TaxWrapper(Asset):
         super().save(*args, **kwargs)
 
     def __str__(self):
-             return self.name
-    
+        return self.name
+
+
 class Security(Asset):
 
     class Securities_Type(models.TextChoices):
 
-        SS = 'SS', 'Single Stock'
-        ETF = 'ETF','Exchange Traded Fund'
-        CRY = 'CRY','Cryptocurrencies' 
+        SS = "SS", "Single Stock"
+        ETF = "ETF", "Exchange Traded Fund"
+        CRY = "CRY", "Cryptocurrencies"
+
     ticker_code = models.CharField(max_length=12)
     shares_count = models.FloatField()
     security_type = models.CharField(choices=Securities_Type)
-    taxwrapper_link = models.ForeignKey(TaxWrapper,on_delete=models.CASCADE, related_name='security' )
+    taxwrapper_link = models.ForeignKey(
+        TaxWrapper, on_delete=models.CASCADE, related_name="security"
+    )
 
     def save(self, *args, **kwargs):
-            self.type = Asset.Asset_Type.SC
-            history = yf.Ticker(self.ticker_code).history(start=self.Opendate, period="5d")
-            stock_price = history['Close'].iloc[0]
-            self.shares_count = round(float(self.value) / stock_price, 3)
+        self.type = Asset.Asset_Type.SC
+        history = yf.Ticker(self.ticker_code).history(start=self.Opendate, period="5d")
+        stock_price = history["Close"].iloc[0]
+        self.shares_count = round(float(self.value) / stock_price, 3)
 
-            super().save(*args, **kwargs)
+        super().save(*args, **kwargs)
 
     def __str__(self):
-             return self.name
-            
+        return self.name
+
+
 class PrivateEquity(Asset):
-  
+
     codeLEI = models.CharField(max_length=20)
     numberFundUnit = models.FloatField()
 
     def save(self, *args, **kwargs):
-            self.type = Asset.Asset_Type.PE
-            super().save(*args, **kwargs)
+        self.type = Asset.Asset_Type.PE
+        super().save(*args, **kwargs)
 
     def __str__(self):
-             return self.name
-class Furniture(Asset): 
+        return self.name
 
+
+class Furniture(Asset):
 
     address = models.CharField(max_length=255, null=True)
     sellingPrice = models.FloatField(null=True)
 
     def save(self, *args, **kwargs):
-            self.type = Asset.Asset_Type.PP
-            super().save(*args, **kwargs)
+        self.type = Asset.Asset_Type.PP
+        super().save(*args, **kwargs)
 
     def __str__(self):
-             return self.name
+        return self.name
+
 
 class RealEstate(Asset):
 
@@ -201,11 +215,11 @@ class RealEstate(Asset):
     sellingPrice = models.FloatField(null=True)
 
     def save(self, *args, **kwargs):
-            self.type = Asset.Asset_Type.RE
-            super().save(*args, **kwargs)
+        self.type = Asset.Asset_Type.RE
+        super().save(*args, **kwargs)
 
     def __str__(self):
-             return self.name
+        return self.name
 
 
 @receiver(pre_save, sender=TaxWrapper)
@@ -216,15 +230,16 @@ def compute_wrapper_value(sender, instance, **kwargs):
 
 
 @receiver(post_save, sender=Security)
-def tax_wrapper_value_update(sender,instance, **kwargs):
+def tax_wrapper_value_update(sender, instance, **kwargs):
 
-     instance.taxwrapper_link.save()
+    instance.taxwrapper_link.save()
 
-@receiver(post_delete,sender=Security)
-def tax_wrapper_on_delete_security(sender,instance,**kwargs):
-     tax_wrapper = TaxWrapper.objects.filter(pk=instance.taxwrapper_link).first()
-     if tax_wrapper:
-          tax_wrapper.save()
+
+@receiver(post_delete, sender=Security)
+def tax_wrapper_on_delete_security(sender, instance, **kwargs):
+    tax_wrapper = TaxWrapper.objects.filter(pk=instance.taxwrapper_link).first()
+    if tax_wrapper:
+        tax_wrapper.save()
 
 
 @receiver(pre_save)
@@ -235,9 +250,7 @@ def capture_previous_asset_value(sender, instance, **kwargs):
         return
 
     instance._previous_snapshot_value = (
-        Asset.objects.filter(pk=instance.pk)
-        .values_list("value", flat=True)
-        .first()
+        Asset.objects.filter(pk=instance.pk).values_list("value", flat=True).first()
         if instance.pk
         else None
     )
