@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from Asset.models import Asset
 
-from .models import Transaction, TransactionCategories
+from .models import TransactionCategories
 
 
 class AssetChoiceField(forms.ModelChoiceField):
