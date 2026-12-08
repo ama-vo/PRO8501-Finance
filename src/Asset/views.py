@@ -1,5 +1,7 @@
+import financedatabase as fd
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -19,7 +21,7 @@ from market.services import get_history
 from transaction.signals import record_asset_closed
 
 from .functions import get_ticker, search_tickers
-from .models import Asset, Security, TaxWrapper, record_asset_snapshot
+from .models import Asset, CurrentAccount, Security, TaxWrapper, record_asset_snapshot
 
 ASSET_FORMS = {
     "Ca": CurrentAccountForm,
@@ -30,6 +32,22 @@ ASSET_FORMS = {
     "Pp": FurnitureForm,
     "Re": RealEstateForm,
 }
+
+
+def _asset_description_queryset(user):
+    """Load asset cards and tax-wrapper positions without per-row queries."""
+    active_securities = Security.objects.filter(Closedate__isnull=True)
+    return (
+        Asset.objects.filter(user=user)
+        .select_related("taxwrapper")
+        .prefetch_related(
+            Prefetch(
+                "taxwrapper__security",
+                queryset=active_securities,
+                to_attr="active_security_list",
+            )
+        )
+    )
 
 
 templates_map = {
@@ -46,7 +64,7 @@ templates_map = {
 
 def build_asset_context(request):
 
-    assets = request.user.actif.filter()
+    assets = _asset_description_queryset(request.user)
 
     total_asset_value = 0
     for asset_item in assets:
@@ -112,7 +130,7 @@ def homePageAsset(request):
 
                 if request.headers.get("HX-Request"):
 
-                    assets = request.user.actif.all()
+                    assets = _asset_description_queryset(request.user)
                     return render(request, "assetDescription.html", {"assets": assets})
             else:
                 print(form_info.errors)
@@ -197,7 +215,7 @@ def closeAsset(request, asset_id):
         elif wrapper_id is not None:
             TaxWrapper.objects.get(pk=wrapper_id).save(update_fields=["value"])
 
-    assets = request.user.actif.filter()
+    assets = _asset_description_queryset(request.user)
     return render(request, "assetDescription.html", {"assets": assets})
 
 
@@ -208,7 +226,7 @@ def deleteAsset(request, asset_id):
         asset = get_object_or_404(Asset, id=asset_id, user=request.user)
         asset.delete()
 
-    assets = request.user.actif.all()
+    assets = _asset_description_queryset(request.user)
     return render(request, "assetDescription.html", {"assets": assets})
 
 
@@ -223,7 +241,7 @@ def modifyAsset(request, asset_id):
     )
 
     form_class = ASSET_FORMS.get(asset.get_type_display())
-    assets = request.user.actif.all()
+    assets = _asset_description_queryset(request.user)
     asset_type_model = get_object_or_404(
         form_class._meta.model, id=asset_id, user=request.user
     )
@@ -237,7 +255,7 @@ def modifyAsset(request, asset_id):
         else:
             print(form.errors)
 
-        assets = request.user.actif.all()
+        assets = _asset_description_queryset(request.user)
         return render(request, "assetDescription.html", {"assets": assets})
 
     form = form_class(instance=asset_type_model, user=request.user)
@@ -255,7 +273,7 @@ def modifyAsset(request, asset_id):
 def getAsset(request, asset_id):
 
     security = get_object_or_404(
-        Security,
+        Security.objects.select_related("taxwrapper_link"),
         id=asset_id,
         user=request.user,
         Closedate__isnull=True,
