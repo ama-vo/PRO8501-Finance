@@ -278,26 +278,59 @@ def getAsset(request, asset_id):
         user=request.user,
         Closedate__isnull=True,
     )
-    history = get_history(security.ticker_code, start=security.Opendate)
+
+    history = get_history(
+        security.ticker_code,
+        start=security.Opendate,
+    )
+
+    context = {
+        "security": security,
+        "history": history,
+        "prices": [],
+        "last_close": None,
+        "dates": [],
+        "last_date": None,
+        "current_value": None,
+        "gain": None,
+        "actual_values": [],
+        "chart_value": {
+            "labels": [],
+            "values": [],
+            "invested": security.value,
+        },
+        "ticker_info": None,
+        "buy_price": None,
+        "wrapper_share": None,
+        "history_unavailable": not bool(history),
+    }
 
     if history:
-
-        ticker_info = get_ticker(security.security_type, security.ticker_code)
+        ticker_info = get_ticker(
+            security.security_type,
+            security.ticker_code,
+        )
 
         prices = history["values"]
-        last_close = prices[-1]
-
         dates = history["labels"]
+
+        last_close = prices[-1]
         last_date = dates[-1]
 
-        current_value = round(last_close * security.shares_count, 2)
-        gain = round(current_value - security.value, 2)
+        current_value = round(
+            last_close * security.shares_count,
+            2,
+        )
 
-        actual_values = []
+        gain = round(
+            current_value - security.value,
+            2,
+        )
 
-        for price in prices:
-
-            actual_values.append(round(price * security.shares_count, 2))
+        actual_values = [
+            round(price * security.shares_count, 2)
+            for price in prices
+        ]
 
         chart_value = {
             "labels": dates,
@@ -305,9 +338,7 @@ def getAsset(request, asset_id):
             "invested": security.value,
         }
 
-        context = {
-            "security": security,
-            "history": history,
+        context.update({
             "prices": prices,
             "last_close": last_close,
             "dates": dates,
@@ -317,19 +348,20 @@ def getAsset(request, asset_id):
             "actual_values": actual_values,
             "chart_value": chart_value,
             "ticker_info": ticker_info,
-        }
+        })
 
         if security.shares_count:
-            context["buy_price"] = round(security.value / security.shares_count, 2)
-
-        if security.taxwrapper_link.value:
-            context["wrapper_share"] = round(
-                security.value / security.taxwrapper_link.value * 100, 1
+            context["buy_price"] = round(
+                security.value / security.shares_count,
+                2,
             )
 
-        if security.security_type in ("SS", "ETF"):
-            context["company"] = get_ticker(
-                security.security_type, security.ticker_code
+        wrapper_value = security.taxwrapper_link.value
+
+        if wrapper_value:
+            context["wrapper_share"] = round(
+                security.value / wrapper_value * 100,
+                1,
             )
 
     return render(request, "getAsset.html", context)
