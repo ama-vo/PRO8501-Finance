@@ -135,6 +135,19 @@ qu'on proposera ainsi que de leur portée géographique (US, Europe, émergent)
 - Questionnements sur le MCD. 
 
 
+## Jeudi 19 novembre :
+
+### [Amarante]
+
+- J'ai contribué à définir le MLD des actifs en ajoutant plusieurs catégories patrimoniales, dont le private equity, les cryptomonnaies et les biens mobiliers et immobiliers. J'ai également précisé les champs liés aux utilisateurs et aux établissements financiers.
+
+
+## Vendredi 20 novembre :
+
+### [Amarante]
+
+- Configuré Django pour utiliser PostgreSQL et récupérer les paramètres de connexion depuis les variables d'environnement. Cette étape a préparé l'application à fonctionner avec une base distante plutôt qu'avec SQLite en local.
+
 ## Mercredi 25 novembre :
 
 ### [Groupe]
@@ -147,7 +160,7 @@ qu'on proposera ainsi que de leur portée géographique (US, Europe, émergent)
 - X
 
 ### [Amarante]
-- Passer d'OTP à TOTP (pour que personne n'utilise la clef pour envoyer des mails à leur compte)
+- Intégré une première validation OTP par code envoyé par courriel, avec les vues, routes, pages et tests associés. J'ai aussi relevé l'intérêt de passer au TOTP pour éviter de dépendre de l'envoi de courriels.
 
 
 ## Vendredi 27 novembre :
@@ -165,3 +178,8 @@ qu'on proposera ainsi que de leur portée géographique (US, Europe, émergent)
 - Continuer l'implémentation du TOTP. 
 
 
+## Mardi 8 décembre :
+
+### [Amarante]
+
+- Ajouté un graphe du MCD généré automatiquement à partir des modèles Django avec django-extensions et Graphviz. J'ai intégré le SVG dans la documentation et indiqué comment régénérer le graphe.
