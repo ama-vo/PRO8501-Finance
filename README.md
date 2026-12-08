@@ -1,32 +1,126 @@
 # Taurus Capital
 
-Taurus Capital est un outil de **gestion de patrimoine**.
-Il permettra de : 
-- Centraliser les données liées à son patrimoine sur l'ensemble de ses placements et comptes.
-- Consulter les transactions et les créations ou suppressions d'actifs dans un historique filtrable.
-- Analyser et effectuer un suivi de son patrimoine.
-- Donner des conseils en gestion de patrimoine.
-- Accéder aux différents marchés boursiers ainsi que de leurs actifs.
+Taurus Capital est une application web de **gestion de patrimoine** developpee avec Django. Elle permet de centraliser plusieurs types d'actifs, suivre leur evolution, consulter les transactions et suivre les marches financiers.
 
-# Installation
+![Logo de Taurus Capital](src/static/logo_taurus_capital.png)
 
-Pour l'instant il faudra lancer l'application **en local** via un **Docker**. 
+## Fonctionnalites
 
-### 1. Installer Docker
-Cliquez [ici](https://www.docker.com/products/docker-desktop/) pour installer **Docker** en fonction du type de l'architecture de votre processeur et vérifier qu'il est bien installer avec la commande `docker --version`
+- Gestion des comptes courants, livrets, enveloppes fiscales, actions, private equity, cryptomonnaies, biens mobiliers et immobiliers.
+- Suivi historique du patrimoine et consultation filtree des transactions.
+- Ajout, modification, cloture et suppression d'actifs.
+- Suivi des cours et des actifs financiers.
+- Alertes de prix et notifications en temps reel via Redis.
+- Authentification personnelle avec verification TOTP.
 
-### 2. Cloner le GitHub
-**Cloner** l'ensemble du projet à l'endroit que vous souhaitez avec : <br>
-`git clone https://github.com/ama-vo/PRO8501-Finance.git`
+## Stack technique
 
-### 3. Se positionner dans le bon répertoire
-Se placer à la racine du projet. 
+- Python 3.12 et Django
+- Daphne / Channels pour le temps reel
+- PostgreSQL 16
+- Redis 7
+- Nginx
+- Docker Compose
+- `yfinance` pour les donnees de marche
 
-### 4. Démarrer le conteneur
-Exécutez à la racine `./start.sh`.
+## Lancement avec Docker
 
-### 5. Afficher la solution 
-Ouvrez votre navigateur web et entrez dans le barre de recherche "[http://localhost:8080](http://localhost:8080)".
+### Prerequis
 
-![Logo](src/static/logo_taurus_capital.png)
+- Docker Desktop ou Docker Engine
+- Docker Compose
 
+Verifier Docker :
+
+```bash
+docker --version
+docker compose version
+```
+
+### Installation
+
+```bash
+git clone https://github.com/ama-vo/PRO8501-Finance.git
+cd PRO8501-Finance
+./start.sh
+```
+
+Au premier lancement, `start.sh` cree un fichier `.env` contenant les identifiants PostgreSQL et une cle Django. Les migrations et les fichiers statiques sont appliques automatiquement au demarrage de l'application.
+
+Ouvrir ensuite [http://localhost:8080](http://localhost:8080).
+
+Les ports locaux exposes sont :
+
+| Service | URL ou port |
+|---|---|
+| Application | http://localhost:8080 |
+| Django expose par Compose | http://localhost:8000 |
+| PostgreSQL | `localhost:5432` |
+
+### Arreter l'application
+
+```bash
+docker compose down
+```
+
+Pour supprimer egalement les donnees PostgreSQL et repartir d'une base vierge :
+
+```bash
+docker compose down -v
+```
+
+L'interface d'administration est disponible sur [http://localhost:8080/admin](http://localhost:8080/admin).
+
+## Identifiants
+
+Il n'existe aucun compte utilisateur ou mot de passe administrateur preconfigure dans le depot.
+
+- Chaque utilisateur doit creer son compte depuis la page d'inscription.
+- Lors de l'inscription ou de la premiere connexion compatible, la page TOTP permet d'enregistrer une application d'authentification.
+- Les identifiants PostgreSQL sont generes automatiquement dans `.env` au premier lancement. Ce fichier est ignore par Git et ne doit pas etre partage ni committe.
+- Pour acceder a l'administration Django, creez un superutilisateur avec la commande documentee ci-dessus.
+
+Variables principales utilisees par Docker :
+
+| Variable | Usage |
+|---|---|
+| `NAME_DB` | Nom de la base PostgreSQL |
+| `USERNAME_DB` | Utilisateur PostgreSQL |
+| `PASSWORD_DB` | Mot de passe PostgreSQL |
+| `PORT_DB` | Port PostgreSQL interne |
+| `DJANGO_SECRET_KEY` | Cle secrete Django |
+
+## Roadmap
+
+### Realise / MVP
+
+- [x] Authentification avec gestion de compte
+- [x] Authentification TOTP
+- [x] Suivi des actifs patrimoniaux
+- [x] Historique des transactions
+- [x] Consultation des marches financiers
+- [x] Alertes de prix
+- [x] Couverture fonctionnelle complete de tous les types d'actifs
+
+### Lot 1
+
+- [x] Gestion des depenses courantes et des revenus
+- [x] Categories personnalisees
+- [ ] Audit interne et scoring FIRE
+- [ ] Projection lineaire du plan d'investissement
+- [ ] Gestion des credits
+- [ ] Partage de strategies
+- [ ] Investissements immobiliers et mobiliers enrichis
+
+### Lot 2
+
+- [ ] Synthese d'actualites financieres
+- [ ] Conseils bases sur l'IA
+- [ ] Partage avance de strategies
+
+La roadmap detaillee, les delais et les livrables du projet sont disponibles dans [le cahier des charges](docs/cahier_des_charges.md).
+
+## Documentation
+
+- [Cahier des charges](docs/cahier_des_charges.md)
+- [Cahier de laboratoire](docs/cahier_de_labo.md)
