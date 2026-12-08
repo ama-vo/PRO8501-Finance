@@ -42,20 +42,38 @@ docker compose version
 ```bash
 git clone https://github.com/ama-vo/PRO8501-Finance.git
 cd PRO8501-Finance
+```
+
+Le projet a besoin d'un fichier `.env` a la racine. Deux methodes au choix :
+
+**Methode 1 (toutes plateformes)** : copier le fichier d'exemple, puis lancer Compose.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Sous PowerShell, remplacer `cp` par `Copy-Item .env.example .env`. Les valeurs de `.env.example` sont des valeurs de developpement : a remplacer avant tout deploiement reel.
+
+**Methode 2 (Linux, macOS, WSL)** : le script `start.sh` genere un `.env` avec un mot de passe PostgreSQL et une cle Django aleatoires, puis lance Compose.
+
+```bash
 ./start.sh
 ```
 
-Au premier lancement, `start.sh` cree un fichier `.env` contenant les identifiants PostgreSQL et une cle Django. Les migrations et les fichiers statiques sont appliques automatiquement au demarrage de l'application.
+Si le script est refuse (`permission denied`), lancer d'abord `chmod +x start.sh`. Le script ne modifie jamais un `.env` existant.
+
+Au demarrage, l'application applique automatiquement les migrations, cree le compte administrateur et collecte les fichiers statiques.
 
 Ouvrir ensuite [http://localhost:8080](http://localhost:8080).
 
-Les ports locaux exposes sont :
+| Service | URL | Identifiants |
+|---|---|---|
+| Application | http://localhost:8080 | |
+| Administration Django | http://localhost:8080/admin/ | `admin` / `projetinfo1A` |
 
-| Service | URL ou port |
-|---|---|
-| Application | http://localhost:8080 |
-| Django expose par Compose | http://localhost:8000 |
-| PostgreSQL | `localhost:5432` |
+Seul le port 8080 (Nginx) est expose. Django et PostgreSQL ne sont accessibles qu'a l'interieur du reseau Docker.
+
 
 ### Arreter l'application
 

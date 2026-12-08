@@ -42,8 +42,6 @@ services:
     build: .
     image: taurus-image
     container_name: taurus-web-app
-    ports:
-      - "8000:8000"
     volumes:
       - static_volume:/app/staticfiles
     environment: *app-environment
