@@ -7,6 +7,7 @@ x-app-environment: &app-environment
   REDIS_URL: redis://redis:6379
   DJANGO_DEBUG: "False"
   DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
 
 
 services:
@@ -17,8 +18,6 @@ services:
       POSTGRES_USER: ${USERNAME_DB}
       POSTGRES_PASSWORD: ${PASSWORD_DB}
       POSTGRES_DB: ${NAME_DB}
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -38,6 +37,7 @@ services:
 
   web-app: 
     build: .
+    image: taurus-image
     container_name: taurus-web-app
     ports:
       - "8000:8000"
@@ -56,7 +56,8 @@ services:
         condition: service_healthy
 
   alert-worker:
-    build: .
+    image: taurus-image
+    pull_policy: never
     container_name: taurus-alert-worker
     entrypoint: ["python", "manage.py", "run_alert_worker"]
     restart: unless-stopped
