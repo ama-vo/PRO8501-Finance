@@ -1,0 +1,223 @@
+// Source: dot -Tpng docs/TaskGraph.dot -o docs/TaskGraph.png
+digraph TaurusCapitalTaskGraph {
+    graph [
+        label="Taurus Capital — TaskGraph du projet",
+        labelloc=t,
+        fontsize=22,
+        fontname="Helvetica",
+        rankdir=LR,
+        bgcolor="#ffffff",
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.8,
+        splines=polyline
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Helvetica",
+        fontsize=10,
+        margin="0.16,0.10",
+        color="#64748b",
+        fillcolor="#f8fafc",
+        fontcolor="#0f172a"
+    ];
+
+    edge [
+        color="#64748b",
+        penwidth=1.2,
+        arrowsize=0.75
+    ];
+
+    project [
+        label="Taurus Capital\nGestion de patrimoine",
+        shape=oval,
+        fillcolor="#e8eefc",
+        color="#4969a8",
+        penwidth=1.6
+    ];
+
+    subgraph cluster_foundation {
+        label="Conception & socle";
+        style="rounded";
+        color="#cbd5e1";
+        fontname="Helvetica";
+        fontsize=12;
+
+        requirements [
+            label="Cadrage du projet\net cahier des charges",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        architecture [
+            label="Architecture web\nDjango, PostgreSQL, Redis",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        mcd [
+            label="MCD et modèles Django\nutilisateurs, actifs, transactions",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        docker [
+            label="Conteneurisation\nDocker Compose et Nginx",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+    }
+
+    subgraph cluster_mvp {
+        label="MVP — fonctionnalités réalisées";
+        style="rounded";
+        color="#cbd5e1";
+        fontname="Helvetica";
+        fontsize=12;
+
+        auth [
+            label="Comptes et authentification\navec TOTP",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        assets [
+            label="Gestion du patrimoine\ncomptes, enveloppes, titres,\ncrypto, immobilier et mobilier",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        history [
+            label="Historique des actifs\net évolution du patrimoine",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        transactions [
+            label="Transactions ponctuelles\net périodiques",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        expenses [
+            label="Dépenses, revenus\net catégories personnalisées",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        market [
+            label="Données de marché\net cours financiers (yfinance)",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        alerts [
+            label="Alertes de prix\net notifications temps réel",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        dashboard [
+            label="Consultation du portefeuille\net des marchés",
+            fillcolor="#e7f6ec",
+            color="#24834a"
+        ];
+        mvp [
+            label="MVP opérationnel",
+            shape=oval,
+            fillcolor="#d9f0e2",
+            color="#24834a",
+            penwidth=1.6
+        ];
+    }
+
+    subgraph cluster_lot1 {
+        label="Lot 1 — évolutions à réaliser";
+        style="rounded";
+        color="#e5c46b";
+        fontname="Helvetica";
+        fontsize=12;
+
+        fire [
+            label="Audit interne\net scoring FIRE",
+            fillcolor="#fff7e0",
+            color="#cc8a00"
+        ];
+        projection [
+            label="Projection du plan\nd'investissement",
+            fillcolor="#fff7e0",
+            color="#cc8a00"
+        ];
+        credit [
+            label="Gestion des crédits",
+            fillcolor="#fff7e0",
+            color="#cc8a00"
+        ];
+        sharing [
+            label="Partage de stratégie",
+            fillcolor="#fff7e0",
+            color="#cc8a00"
+        ];
+        enrich_assets [
+            label="Enrichissement des biens\nimmobiliers et mobiliers",
+            fillcolor="#fff7e0",
+            color="#cc8a00"
+        ];
+    }
+
+    subgraph cluster_lot2 {
+        label="Lot 2 — perspectives";
+        style="rounded";
+        color="#94a3b8";
+        fontname="Helvetica";
+        fontsize=12;
+
+        news [
+            label="Synthèse d'actualités\nfinancières",
+            fillcolor="#eef2f7",
+            color="#64748b"
+        ];
+        advice [
+            label="Conseils financiers\nassistés par l'IA",
+            fillcolor="#eef2f7",
+            color="#64748b"
+        ];
+        advanced_sharing [
+            label="Partage avancé\nde stratégies",
+            fillcolor="#eef2f7",
+            color="#64748b"
+        ];
+    }
+
+    delivery [
+        label="Finalisation, tests,\ndocumentation et soutenance",
+        fillcolor="#e8eefc",
+        color="#4969a8",
+        penwidth=1.4
+    ];
+
+    project -> requirements;
+    project -> architecture;
+    requirements -> mcd;
+    architecture -> docker;
+    mcd -> auth;
+    mcd -> assets;
+    mcd -> transactions;
+    mcd -> expenses;
+    assets -> history;
+    assets -> transactions;
+    architecture -> market;
+    transactions -> expenses;
+    assets -> dashboard;
+    history -> dashboard;
+    market -> dashboard;
+    market -> alerts;
+    architecture -> alerts;
+    auth -> mvp;
+    dashboard -> mvp;
+    expenses -> mvp;
+    alerts -> mvp;
+    docker -> mvp;
+    mvp -> delivery;
+
+    mvp -> fire;
+    mvp -> projection;
+    mvp -> credit;
+    mvp -> sharing;
+    mvp -> enrich_assets;
+    mvp -> news;
+    news -> advice;
+    sharing -> advanced_sharing;
+}
