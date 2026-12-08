@@ -84,7 +84,7 @@
                     hx-swap="innerHTML"
                     hx-get="{% url 'asset' %}"
                     hx-target="#asset_attributs"
-                    onchange="document.getElementById('value').disabled = (this.value === 'Tw');"
+                    onchange="document.getElementById('id_value').disabled = (this.value === 'Tw');"
                     >
                 <option value="init">Select one</option>
                 {% for asset_type in asset_types %}
