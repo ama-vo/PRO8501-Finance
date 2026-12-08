@@ -10,12 +10,13 @@
                 
             </div>
         </div>
+        {% with active_securities=asset.taxwrapper.active_security_list %}
         <div class="row">
             <div class="col">
                {{asset.get_devise_display }}{{asset.taxwrapper.cash_balance}}
             </div>
             <div class="col">
-                {{asset.taxwrapper.active_securities.count}}
+                {{ active_securities|length }}
             </div>
             <div class="col">
                 <button
@@ -51,7 +52,7 @@
                                 </tr>
                             </thead>
                             <tbody class="table-group-divider">
-                                {% for item in asset.taxwrapper.active_securities %}
+                                {% for item in active_securities %}
                                 <tr>
                                     <th scope="row">{{ item.name }}</th>
                                     <td>{{ item.ticker_code }}</td>
@@ -91,3 +92,4 @@
 
             </div>
         </div>
+        {% endwith %}
