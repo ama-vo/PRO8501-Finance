@@ -1,4 +1,3 @@
-import financedatabase as fd
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpResponse
@@ -20,7 +19,7 @@ from market.services import get_history
 from transaction.signals import record_asset_closed
 
 from .functions import get_ticker, search_tickers
-from .models import Asset, CurrentAccount, Security, TaxWrapper, record_asset_snapshot
+from .models import Asset, Security, TaxWrapper, record_asset_snapshot
 
 ASSET_FORMS = {
     "Ca": CurrentAccountForm,
