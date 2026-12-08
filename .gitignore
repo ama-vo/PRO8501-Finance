@@ -6,6 +6,6 @@ __pycache__/
 .env
 .Rhistory
 .idea/
-.pyc
 db.sqlite3
 .gitattributes
+*.pyc
