@@ -91,12 +91,10 @@ L'interface d'administration est disponible sur [http://localhost:8080/admin](ht
 
 ## Identifiants
 
-Il n'existe aucun compte utilisateur ou mot de passe administrateur preconfigure dans le depot.
-
 - Chaque utilisateur doit creer son compte depuis la page d'inscription.
 - Lors de l'inscription ou de la premiere connexion compatible, la page TOTP permet d'enregistrer une application d'authentification.
 - Les identifiants PostgreSQL sont generes automatiquement dans `.env` au premier lancement. Ce fichier est ignore par Git et ne doit pas etre partage ni committe.
-- Pour acceder a l'administration Django, creez un superutilisateur avec la commande documentee ci-dessus.
+
 
 Variables principales utilisees par Docker :
 
