@@ -67,12 +67,13 @@ def record_asset_creation(sender, instance, created, **kwargs):
     )
 
 
-@receiver(post_delete, sender=Asset)
-def record_asset_deletion(sender, instance, **kwargs):
+
+def record_asset_closed(asset, previous_value, closed_date):
     HistoryEvent.objects.create(
-        user=instance.user,
-        date=timezone.localdate(),
-        from_name=_asset_label(instance),
-        name="",
-        event_type=HistoryEvent.EventType.ASSET_DELETED,
+        user=asset.user,
+        date=closed_date,
+        from_name=_asset_label(asset),
+        name="Account closure",
+        amount=-Decimal(str(previous_value)),
+        event_type=HistoryEvent.EventType.ASSET_CLOSED,
     )

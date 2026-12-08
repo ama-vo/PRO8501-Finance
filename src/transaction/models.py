@@ -55,7 +55,7 @@ class HistoryEvent(models.Model):
     class EventType(models.TextChoices):
         TRANSACTION = "transaction", "Transaction"
         ASSET_CREATED = "asset_created", "Asset created"
-        ASSET_DELETED = "asset_deleted", "Asset deleted"
+        ASSET_CLOSED = "asset_closed", "Asset closed"
 
     user = models.ForeignKey(
         "authentification.FinanceUser",

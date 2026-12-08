@@ -349,7 +349,7 @@ def _history_row(event):
 
     if event.event_type == HistoryEvent.EventType.ASSET_CREATED:
         display_name = event.name or "Account creation"
-    elif event.event_type == HistoryEvent.EventType.ASSET_DELETED:
+    elif event.event_type == HistoryEvent.EventType.ASSET_CLOSED:
         display_name = ""
     else:
         display_name = event.name

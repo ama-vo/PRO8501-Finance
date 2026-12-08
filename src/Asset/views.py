@@ -8,6 +8,7 @@ from market.services import get_history
 import financedatabase as fd
 
 from Asset.forms import  AssetForm, CurrentAccountForm, FurnitureForm, PrivateEquityForm, RealEstateForm, SavingAccountForm, SecurityForm, TaxWrapperForm
+from transaction.signals import record_asset_closed
 from .models import Asset, CurrentAccount, Security, TaxWrapper, record_asset_snapshot
 from .functions import get_ticker, search_tickers
 
@@ -157,6 +158,10 @@ def closeAsset(request, asset_id):
                 flat=True,
             ).first()
 
+        previous_values = dict(
+            Asset.objects.filter(pk__in=closed_assets).values_list("pk", "value")
+        )
+
         Asset.objects.filter(
             pk__in=closed_assets,
             user=request.user,
@@ -165,7 +170,8 @@ def closeAsset(request, asset_id):
 
         for closed_asset in Asset.objects.filter(pk__in=closed_assets):
             record_asset_snapshot(closed_asset, captured_at=closed_at)
-
+            record_asset_closed(closed_asset, previous_values.get(closed_asset.pk, 0), closed_date)
+            
         if asset.type == Asset.Asset_Type.TW:
             TaxWrapper.objects.get(pk=asset.pk).save(update_fields=["value"])
         elif wrapper_id is not None:
